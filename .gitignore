@@ -1,0 +1,41 @@
+# Go
+/bin/
+/*.exe
+/*.test
+/*.out
+/vendor/
+/tmp/
+*.log
+*.pid
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+.next/
+out/
+.cache/
+*.tsbuildinfo
+.npm
+.yarn/install-state.gz
+.pnpm-store/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Coverage
+coverage/
+*.cover
+cover.out
