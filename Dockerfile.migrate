@@ -2,7 +2,7 @@
 # 自建 migrate 镜像：基于 alpine + mysql-client，启动时按顺序执行 migrations/*.up.sql
 #
 # 背景：migrate/migrate 官方镜像在国内镜像源（DaoCloud/南大）返回 403，
-// 无法拉取。改用 mysql-client 直接执行 .sql 文件，简单可控。
+# 无法拉取。改用 mysql-client 直接执行 .sql 文件，简单可控。
 #
 # 用法（由 docker-compose 调用）：
 #   docker compose up migrate
