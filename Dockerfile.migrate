@@ -1,0 +1,25 @@
+# Dockerfile.migrate
+# 自建 migrate 镜像：基于 alpine + mysql-client，启动时按顺序执行 migrations/*.up.sql
+#
+# 背景：migrate/migrate 官方镜像在国内镜像源（DaoCloud/南大）返回 403，
+// 无法拉取。改用 mysql-client 直接执行 .sql 文件，简单可控。
+#
+# 用法（由 docker-compose 调用）：
+#   docker compose up migrate
+#
+# 退出码：
+#   0 = 全部 .up.sql 执行成功
+#   非 0 = 连接失败或某个 .sql 执行失败
+
+FROM alpine:latest
+
+# 安装 mysql-client
+RUN apk add --no-cache mysql-client
+
+# 复制 entrypoint 脚本
+COPY deploy/migrate-entrypoint.sh /migrate-entrypoint.sh
+RUN chmod +x /migrate-entrypoint.sh
+
+# migrations 目录由 docker-compose 通过 bind mount 挂载到 /migrations
+# 命令格式：/migrate-entrypoint.sh <host> <port> <user> <password> <database>
+ENTRYPOINT ["/migrate-entrypoint.sh"]

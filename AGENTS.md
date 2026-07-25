@@ -67,3 +67,66 @@ lexisflow/
 时间戳精确到分钟，便于在当日文件内快速定位先后顺序。
 
 ---
+
+## 2. Commit Message 规范
+
+### 2.1 语言
+
+- Commit message **必须使用中文**（与项目内文档、注释的语言保持一致）
+- 类型标签 `[Feat]` / `[Fix]` / `[Docs]` / `[Chore]` / `[Refactor]` / `[Test]` / `[Perf]` 等保留英文，但描述部分必须中文
+- **禁止中英混排**的描述（如 `fix: resolve deployment blockers` 是反例，应改为 `[Fix] 修复部署阻断问题`）
+
+### 2.2 格式
+
+```
+[<类型>] <中文简述>
+```
+
+- 类型用方括号包裹，首字母大写
+- 类型与描述之间用一个空格分隔
+- 描述是一句话，简洁明了，不加句号
+
+### 2.3 类型清单
+
+| 类型 | 含义 | 示例 |
+|------|------|------|
+| `[Feat]` | 新功能 | `[Feat] 实现博客核心后端三层架构` |
+| `[Fix]` | Bug 修复 | `[Fix] 修复 viper 环境变量绑定问题` |
+| `[Docs]` | 文档变更 | `[Docs] 新增工程规范与实现决策日志` |
+| `[Chore]` | 构建/工具/杂项 | `[Chore] 项目脚手架初始化` |
+| `[Refactor]` | 重构（无功能变化） | `[Refactor] 抽取分页逻辑到 httpx` |
+| `[Test]` | 测试相关 | `[Test] 补充 service 层单元测试` |
+| `[Perf]` | 性能优化 | `[Perf] 文章详情缓存命中时跳过 DB 查询` |
+
+### 2.4 详细说明（可选）
+
+如果改动较复杂，在标题行后空一行，写详细说明：
+
+```
+[Fix] 修复部署阻断问题（viper 环境变量 + migrate 镜像）
+
+部署到京东云 VPS 时发现两个阻断性问题：
+
+1. viper AutomaticEnv + Unmarshal 坑
+   - 现象：app 容器报 dial tcp :3306: connection refused
+   - 修复：显式 BindEnv 所有嵌套字段
+
+2. migrate/migrate 镜像国内源 403
+   - 修复：自建 migrate 镜像（alpine + mysql-client）
+
+See: implementation-notes/2026-07-25.md
+```
+
+- 详细说明**也必须中文**
+- 可附 `See: implementation-notes/YYYY-MM-DD.md` 指针指向决策日志
+- 用 `1. 2. 3.` 列举要点，不用 `-`（避免与 markdown 列表混淆）
+
+### 2.5 验证
+
+提交前自查：
+- [ ] 标题行是否中文？
+- [ ] 类型标签是否正确？
+- [ ] 描述是否简洁无句号？
+- [ ] 详细说明（如有）是否也是中文？
+
+---

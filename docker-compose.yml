@@ -81,22 +81,24 @@ services:
 
   # ------------------------------------------------------------
   # migrate：一次性容器，执行完毕即退出
+  # 用自建镜像（alpine + mysql-client），因为 migrate/migrate 官方镜像在国内源 403
   # ------------------------------------------------------------
   migrate:
-    image: migrate/migrate
+    build:
+      context: .
+      dockerfile: Dockerfile.migrate
     depends_on:
       mysql:
         condition: service_healthy
     volumes:
       - ./backend/migrations:/migrations:ro
-    # DSN 由 .env 中的 MYSQL_* 变量插值拼接
-    # migrate CLI 格式：mysql://user:password@tcp(host:port)/database
+    # 传入 MySQL 连接参数，entrypoint 脚本会按顺序执行 /migrations/*.up.sql
     command:
-      - "-path"
-      - "/migrations"
-      - "-database"
-      - "mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@tcp(mysql:3306)/${MYSQL_DATABASE}"
-      - "up"
+      - "mysql"
+      - "3306"
+      - "${MYSQL_USER}"
+      - "${MYSQL_PASSWORD}"
+      - "${MYSQL_DATABASE}"
     mem_limit: 128m
     # 一次性任务，失败不重启避免循环
     restart: "no"

@@ -23,6 +23,8 @@ implementation-notes/
 # 部署脚本与 docker 配置（由 compose 挂载，不进 app 镜像）
 deploy/
 docker/
+# 例外：migrate 镜像需要 entrypoint 脚本
+!deploy/migrate-entrypoint.sh
 
 # 前端依赖（若存在）
 node_modules/

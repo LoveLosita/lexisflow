@@ -80,6 +80,33 @@ func Load(path string) (*Config, error) {
 	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 	v.AutomaticEnv()
 
+	// 显式 BindEnv 嵌套字段，让 Unmarshal 能读到环境变量。
+	// 原因：viper 的 AutomaticEnv 只在 v.Get(key) 时生效，
+	// Unmarshal 不会自动触发 AutomaticEnv 的查找，必须显式绑定。
+	// 环境变量名规则：前缀 LEXISFLOW_ + 结构体路径（用 _ 分段），全大写。
+	for _, key := range []string{
+		"app.name",
+		"app.environment",
+		"http.port",
+		"http.shutdown_timeout",
+		"mysql.host",
+		"mysql.port",
+		"mysql.user",
+		"mysql.password",
+		"mysql.database",
+		"redis.host",
+		"redis.port",
+		"redis.password",
+		"redis.db",
+		"jwt.secret",
+		"jwt.ttl",
+		"cache.ttl",
+		"admin.username",
+		"admin.password",
+	} {
+		_ = v.BindEnv(key)
+	}
+
 	// 内置默认值，保证缺失配置时也能启动
 	v.SetDefault("app.name", "lexisflow")
 	v.SetDefault("app.environment", "dev")
