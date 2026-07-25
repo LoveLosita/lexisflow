@@ -1,5 +1,6 @@
 # Go
 /bin/
+backend/bin/
 /*.exe
 /*.test
 /*.out
