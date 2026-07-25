@@ -110,7 +110,7 @@ func Load(path string) (*Config, error) {
 	// 内置默认值，保证缺失配置时也能启动
 	v.SetDefault("app.name", "lexisflow")
 	v.SetDefault("app.environment", "dev")
-	v.SetDefault("http.port", 8080)
+	v.SetDefault("http.port", 8081)
 	v.SetDefault("http.shutdown_timeout", 10)
 	v.SetDefault("mysql.port", 3306)
 	v.SetDefault("redis.port", 6379)

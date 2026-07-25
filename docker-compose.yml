@@ -1,6 +1,6 @@
 # docker-compose.yml —— lexisflow 全栈编排
 # 服务：mysql + redis + app + migrate
-# 目标机器：1.9GB 内存国内 VPS，所有服务带 mem_limit 控制总内存
+# 目标机器：4核8G 香港云主机，mem_limit 沿用保守配置（实际资源充裕）
 
 services:
   # ------------------------------------------------------------
@@ -49,7 +49,8 @@ services:
     restart: unless-stopped
 
   # ------------------------------------------------------------
-  # app：lexisflow 后端，仅暴露到宿主机 127.0.0.1:8080
+  # app：lexisflow 后端，仅暴露到宿主机 127.0.0.1:8081
+  # （8080 已被 focus 项目占用，lexisflow 改用 8081）
   # ------------------------------------------------------------
   app:
     build:
@@ -61,7 +62,7 @@ services:
       - LEXISFLOW_MYSQL_HOST=mysql
       - LEXISFLOW_REDIS_HOST=redis
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8081:8081"
     depends_on:
       mysql:
         condition: service_healthy
@@ -70,7 +71,7 @@ services:
     mem_limit: 256m
     healthcheck:
       # alpine 镜像默认有 wget 但无 curl，用 wget spider 探活
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/health"]
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8081/api/health"]
       interval: 10s
       timeout: 3s
       retries: 3
