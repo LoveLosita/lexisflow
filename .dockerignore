@@ -1,0 +1,38 @@
+# 前端不在本阶段镜像里（后续单独容器化）
+frontend/
+
+# 构建产物，不应进构建上下文
+backend/bin/
+
+# migrations 单独 bind mount 给 migrate 容器，不进 app 镜像
+backend/migrations/
+
+# 版本控制元数据
+.git/
+.gitignore
+
+# 文档类（README、AGENTS.md、implementation-notes 等）
+*.md
+
+# spec 文件
+.trae/
+
+# 实现决策日志
+implementation-notes/
+
+# 部署脚本与 docker 配置（由 compose 挂载，不进 app 镜像）
+deploy/
+docker/
+
+# 前端依赖（若存在）
+node_modules/
+
+# 敏感配置（绝不进镜像）
+.env
+.env.example
+
+# 本地 IDE / OS 杂项
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
