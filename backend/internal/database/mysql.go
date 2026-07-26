@@ -101,7 +101,7 @@ func NewMySQL(
 	logger *zap.Logger,
 ) (*gorm.DB, error) {
 	dsn := fmt.Sprintf(
-		"%s:%s@tcp(%s:%d)/%s?charset=utf8mb4&parseTime=True&loc=Local",
+		"%s:%s@tcp(%s:%d)/%s?charset=utf8mb4&parseTime=True&loc=Local&tls=false",
 		cfg.MySQL.User, cfg.MySQL.Password,
 		cfg.MySQL.Host, cfg.MySQL.Port,
 		cfg.MySQL.Database,

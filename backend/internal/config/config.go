@@ -23,6 +23,7 @@ type Config struct {
 	JWT   JWTConfig   `mapstructure:"jwt"`
 	Cache CacheConfig `mapstructure:"cache"`
 	Admin AdminConfig `mapstructure:"admin"`
+	Media MediaConfig `mapstructure:"media"`
 }
 
 type AppConfig struct {
@@ -59,9 +60,9 @@ type JWTConfig struct {
 }
 
 // CacheConfig 是 Redis 缓存的通用配置。
-// TTL 用时长字符串（如 "1h"），与 JWTConfig.TTL 保持一致的配置风格。
+// TTL 用时长字符串（如 "168h"），与 JWTConfig.TTL 保持一致的配置风格。
 type CacheConfig struct {
-	TTL string `mapstructure:"ttl"` // 缓存默认过期时长，如 "1h"
+	TTL string `mapstructure:"ttl"` // 缓存默认过期时长，如 "168h"（7 天）
 }
 
 // AdminConfig 用于启动时初始化管理员账户。
@@ -70,6 +71,13 @@ type CacheConfig struct {
 type AdminConfig struct {
 	Username string `mapstructure:"username"` // 管理员用户名
 	Password string `mapstructure:"password"` // 管理员初始密码明文，仅在初始化时使用，之后丢弃
+}
+
+// MediaConfig 是媒体文件存储配置。
+// UploadPath 为文件落盘根目录，相对于 backend 工作目录（默认 ./uploads）。
+// 由 MediaService.Upload 使用：MkdirAll + 文件写入此目录。
+type MediaConfig struct {
+	UploadPath string `mapstructure:"upload_path"`
 }
 
 // Load 从给定路径加载配置文件；文件不存在时退化为默认值 + 环境变量。
@@ -103,6 +111,7 @@ func Load(path string) (*Config, error) {
 		"cache.ttl",
 		"admin.username",
 		"admin.password",
+		"media.upload_path",
 	} {
 		_ = v.BindEnv(key)
 	}
@@ -117,9 +126,10 @@ func Load(path string) (*Config, error) {
 	v.SetDefault("redis.db", 0)
 	v.SetDefault("jwt.ttl", "24h")          // JWT 默认 24 小时过期
 	v.SetDefault("jwt.secret", "")          // 默认空，生产环境必须通过环境变量注入
-	v.SetDefault("cache.ttl", "1h")         // 缓存默认 1 小时过期
+	v.SetDefault("cache.ttl", "168h")       // 缓存默认 7 天过期（事件驱动失效为主，TTL 仅兜底）
 	v.SetDefault("admin.username", "admin") // 默认管理员用户名
 	v.SetDefault("admin.password", "")      // 默认空，生产环境必须通过环境变量注入
+	v.SetDefault("media.upload_path", "./uploads") // 媒体文件落盘根目录，相对 backend 工作目录
 
 	if err := v.ReadInConfig(); err != nil {
 		// SetConfigFile 指定具体文件时，缺失返回 *fs.PathError；

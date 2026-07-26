@@ -1,0 +1,92 @@
+/* SiteHeader — spec §3.1 sticky + backdrop-filter + 底部 border */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border);
+  /* spec §3.1：背景模糊 + 半透明白色（dark mode 由 CSS 变量自动适配） */
+  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.inner {
+  width: 100%;
+  max-width: var(--container-full);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+@media (min-width: 768px) {
+  .inner {
+    padding: 0 var(--space-8);
+  }
+}
+
+.logo {
+  font-family: var(--font-sans);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.logo:hover {
+  color: var(--color-link-hover);
+  text-decoration: none;
+}
+
+.nav {
+  display: none;
+  align-items: center;
+  gap: var(--space-6);
+  margin-left: auto;
+}
+
+@media (min-width: 768px) {
+  .nav {
+    display: flex;
+  }
+}
+
+.navLink {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color var(--transition-duration) var(--transition-easing);
+}
+
+.navLink:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.active {
+  color: var(--color-text);
+}
+
+/* ThemeToggle 推到最右 */
+.inner > :last-child {
+  margin-left: auto;
+}
+
+@media (min-width: 768px) {
+  .inner > :last-child {
+    margin-left: 0;
+  }
+  .nav {
+    margin-left: auto;
+  }
+  /* 导航之后 ThemeToggle 紧贴右侧 */
+  .nav + * {
+    margin-left: var(--space-4);
+  }
+}

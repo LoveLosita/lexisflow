@@ -32,10 +32,13 @@ if [ ! -d /migrations ]; then
 fi
 
 # 等待 MySQL 可连接（最多 60s）
+# --skip-ssl：MySQL 8.0 默认启用 SSL，容器间内网通信无需 SSL，
+#   且自签证书会导致 mysql-client 报 "TLS/SSL error: self-signed certificate"。
+#   注意：alpine 的 mysql-client 实为 mariadb-client，用 --skip-ssl 而非 --ssl-mode=DISABLED。
 echo "等待 MySQL $HOST:$PORT 可连接..."
 i=0
 while [ $i -lt 30 ]; do
-    if mysqladmin ping -h "$HOST" -P "$PORT" -u "$USER" -p"$PASSWORD" --silent 2>/dev/null; then
+    if mysqladmin ping -h "$HOST" -P "$PORT" -u "$USER" -p"$PASSWORD" --skip-ssl --silent 2>/dev/null; then
         echo "MySQL 已就绪"
         break
     fi
@@ -58,7 +61,7 @@ for sql_file in *.up.sql; do
         break
     fi
     echo "执行: $sql_file"
-    if ! mysql -h "$HOST" -P "$PORT" -u "$USER" -p"$PASSWORD" "$DATABASE" < "$sql_file"; then
+    if ! mysql -h "$HOST" -P "$PORT" -u "$USER" -p"$PASSWORD" --skip-ssl "$DATABASE" < "$sql_file"; then
         echo "错误：执行 $sql_file 失败" >&2
         exit 1
     fi

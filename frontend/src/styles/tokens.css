@@ -1,0 +1,103 @@
+/* lexisflow design tokens — source of truth: frontend/docs/design-spec.md §2 */
+/* 主基调：工程感极简，纯灰阶配色 + 单一品牌色 #2563EB（spec accent） */
+
+:root,
+:root[data-theme='light'],
+:root[data-theme=''] {
+  /* spec §2.1 Light Mode — 原始 token */
+  --color-bg: #FFFFFF;
+  --color-bg-subtle: #FAFAFA;
+  --color-bg-muted: #F5F5F5;
+  --color-border: #EBEBEB;
+  --color-border-strong: #D4D4D4;
+  --color-text: #0D0D0D;
+  --color-text-secondary: #3C3C43;
+  --color-text-muted: #737373;
+  --color-link: #171717;
+  --color-link-hover: #000000;
+  --color-accent: #2563EB;
+  --color-code-text: #171717;
+  --color-code-keyword: #7C3AED;
+  --color-code-string: #16A34A;
+  --color-code-comment: #737373;
+  --color-code-function: #2563EB;
+  --color-code-number: #DC2626;
+
+  /* spec §2.3 字体 */
+  --font-sans: 'Geist Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+
+  /* spec §2.4 字号阶梯 */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+
+  /* spec §2.5 间距栅格（8px 节奏） */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* spec §2.6 圆角 */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+
+  /* spec §2.7 阴影 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  /* spec §2.8 过渡 */
+  --transition-duration: 150ms;
+  --transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 100ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* spec §2.9 内容容器宽度 */
+  --container-prose: 720px;
+  --container-wide: 1080px;
+  --container-full: 1280px;
+
+  /* spec §3.1 Header 高度 */
+  --header-height: 64px;
+}
+
+/* spec §2.2 Dark Mode — 一等公民（CSS 变量层切换，data-theme="dark"） */
+:root[data-theme='dark'] {
+  --color-bg: #0A0A0A;
+  --color-bg-subtle: #141414;
+  --color-bg-muted: #1F1F1F;
+  --color-border: #262626;
+  --color-border-strong: #404040;
+  --color-text: #FAFAFA;
+  --color-text-secondary: #A3A3A3;
+  --color-text-muted: #737373;
+  --color-link: #FAFAFA;
+  --color-link-hover: #FFFFFF;
+  --color-accent: #3B82F6;
+  --color-code-text: #E5E5E5;
+  --color-code-keyword: #A78BFA;
+  --color-code-string: #4ADE80;
+  --color-code-comment: #737373;
+  --color-code-function: #60A5FA;
+  --color-code-number: #F87171;
+}
+
+/* spec §7 响应式：移动端 Header 高度 56px */
+@media (max-width: 767px) {
+  :root {
+    --header-height: 56px;
+  }
+}

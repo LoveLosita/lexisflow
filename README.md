@@ -6,7 +6,7 @@ A modern blog engine crafted with Go & React — where words flow.
 
 - **后端**：Go + Gin + GORM + MySQL + Redis
 - **前端**：React + TypeScript
-- **部署**：nginx 反向代理（1.9GB VPS）
+- **部署**：Docker Compose + nginx 反向代理，前端静态资源与后端动态服务可分离部署
 
 ## 当前状态
 

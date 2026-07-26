@@ -25,6 +25,11 @@ import (
 //   - *controller.HealthController:  健康检查路由
 //   - *controller.PostController:    文章路由
 //   - *controller.AuthController:    认证路由
+//   - *controller.TagController:     标签路由
+//   - *controller.MediaController:   媒体路由
+//   - *controller.SiteController:    站点信息与友链路由
+//   - *controller.StatsController:   仪表盘统计路由
+//   - *controller.SearchController:  搜索路由
 //   - *auth.Signer:                  JWT 签发/解析（admin 组中间件用）
 //
 // 返回的 *http.Server 仅作为依赖图锚点，由 fx 控制其生命周期。
@@ -35,6 +40,11 @@ func New(
 	hc *controller.HealthController,
 	pc *controller.PostController,
 	ac *controller.AuthController,
+	tag *controller.TagController,
+	media *controller.MediaController,
+	site *controller.SiteController,
+	stats *controller.StatsController,
+	search *controller.SearchController,
 	signer *auth.Signer,
 ) *http.Server {
 	// NewEngine 内部已 Use Recovery 与 Logger 中间件，此处不再重复传入
@@ -43,6 +53,11 @@ func New(
 		Health: hc,
 		Post:   pc,
 		Auth:   ac,
+		Tag:    tag,
+		Media:  media,
+		Site:   site,
+		Stats:  stats,
+		Search: search,
 		Signer: signer,
 	})
 

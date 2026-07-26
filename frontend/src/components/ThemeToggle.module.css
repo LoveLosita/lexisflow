@@ -1,0 +1,20 @@
+/* ThemeToggle — spec §4.7 图标按钮 32×32，圆角 radius-md */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  background: transparent;
+  transition:
+    background var(--transition-duration) var(--transition-easing),
+    color var(--transition-duration) var(--transition-easing);
+}
+
+.button:hover {
+  background: var(--color-bg-muted);
+  color: var(--color-text);
+}

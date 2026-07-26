@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文章详情 — 用 Go 实现一个分布式锁（增强版）</title>
+    <style id="theme-vars">
+/* lexisflow design tokens — source of truth: frontend/docs/design-spec.md §2 */
+/* 主基调：工程感极简，纯灰阶配色 + 单一品牌色 #2563EB（spec accent） */
+/* brandPrefix = lexisflow */
+
+:root,
+.light {
+  /* spec §2.1 Light Mode — 原始 token */
+  --color-bg: #FFFFFF;
+  --color-bg-subtle: #FAFAFA;
+  --color-bg-muted: #F5F5F5;
+  --color-border: #EBEBEB;
+  --color-border-strong: #D4D4D4;
+  --color-text: #0D0D0D;
+  --color-text-secondary: #3C3C43;
+  --color-text-muted: #737373;
+  --color-link: #171717;
+  --color-link-hover: #000000;
+  --color-brand: #2563EB; /* spec --color-accent，作为单一品牌色 */
+  --color-code-text: #171717;
+  --color-code-keyword: #7C3AED;
+  --color-code-string: #16A34A;
+  --color-code-comment: #737373;
+  --color-code-function: #2563EB;
+  --color-code-number: #DC2626;
+
+  /* spec §2.3 字体 */
+  --font-sans: 'Geist Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+
+  /* spec §2.4 字号阶梯 */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+
+  /* spec §2.5 间距栅格（8px 节奏） */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* spec §2.6 圆角 */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+
+  /* spec §2.7 阴影 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  /* spec §2.8 过渡 */
+  --transition-duration: 150ms;
+  --transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 100ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* spec §2.9 内容容器宽度 */
+  --container-prose: 720px;
+  --container-wide: 1080px;
+  --container-full: 1280px;
+
+  /* brand 语义别名 — apply-html-head-contract.mjs head 基础设施 */
+  --lexisflow-background: var(--color-bg);
+  --lexisflow-foreground: var(--color-text);
+  --lexisflow-card: var(--color-bg-subtle);
+  --lexisflow-card-foreground: var(--color-text);
+  --lexisflow-popover: var(--color-bg);
+  --lexisflow-popover-foreground: var(--color-text);
+  --lexisflow-primary: var(--color-brand);
+  --lexisflow-primary-foreground: #FFFFFF;
+  --lexisflow-muted: var(--color-bg-muted);
+  --lexisflow-muted-foreground: var(--color-text-muted);
+  --lexisflow-border: var(--color-border);
+  --lexisflow-input: var(--color-border);
+  --lexisflow-ring: var(--color-brand);
+  --lexisflow-radius-sm: var(--radius-sm);
+  --lexisflow-radius-md: var(--radius-md);
+  --lexisflow-radius-lg: var(--radius-lg);
+  --lexisflow-font-sans: var(--font-sans);
+  --lexisflow-font-mono: var(--font-mono);
+}
+
+/* spec §2.2 Dark Mode — 一等公民预留（CSS 变量层切换） */
+.dark,
+[data-theme='dark'] {
+  --color-bg: #0A0A0A;
+  --color-bg-subtle: #141414;
+  --color-bg-muted: #1F1F1F;
+  --color-border: #262626;
+  --color-border-strong: #404040;
+  --color-text: #FAFAFA;
+  --color-text-secondary: #A3A3A3;
+  --color-text-muted: #737373;
+  --color-link: #FAFAFA;
+  --color-link-hover: #FFFFFF;
+  --color-brand: #3B82F6;
+  --color-code-text: #E5E5E5;
+  --color-code-keyword: #A78BFA;
+  --color-code-string: #4ADE80;
+  --color-code-comment: #737373;
+  --color-code-function: #60A5FA;
+  --color-code-number: #F87171;
+
+  --lexisflow-background: var(--color-bg);
+  --lexisflow-foreground: var(--color-text);
+  --lexisflow-card: var(--color-bg-subtle);
+  --lexisflow-card-foreground: var(--color-text);
+  --lexisflow-popover: var(--color-bg);
+  --lexisflow-popover-foreground: var(--color-text);
+  --lexisflow-primary: var(--color-brand);
+  --lexisflow-primary-foreground: #0A0A0A;
+  --lexisflow-muted: var(--color-bg-muted);
+  --lexisflow-muted-foreground: var(--color-text-muted);
+  --lexisflow-border: var(--color-border);
+  --lexisflow-input: var(--color-border);
+  --lexisflow-ring: var(--color-brand);
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--lexisflow-background);
+    --color-foreground: var(--lexisflow-foreground);
+    --color-card: var(--lexisflow-card);
+    --color-card-foreground: var(--lexisflow-card-foreground);
+    --color-popover: var(--lexisflow-popover);
+    --color-popover-foreground: var(--lexisflow-popover-foreground);
+    --color-primary: var(--lexisflow-primary);
+    --color-primary-foreground: var(--lexisflow-primary-foreground);
+    --color-muted: var(--lexisflow-muted);
+    --color-muted-foreground: var(--lexisflow-muted-foreground);
+    --color-border: var(--lexisflow-border);
+    --color-input: var(--lexisflow-input);
+    --color-ring: var(--lexisflow-ring);
+    --radius-sm: var(--lexisflow-radius-sm);
+    --radius-md: var(--lexisflow-radius-md);
+    --radius-lg: var(--lexisflow-radius-lg);
+  }
+  @layer base {
+    body { background: var(--lexisflow-background); color: var(--lexisflow-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-background { background-color: var(--lexisflow-background); }
+      .text-background { color: var(--lexisflow-background); }
+      .border-background { border-color: var(--lexisflow-background); }
+      .ring-background { --tw-ring-color: var(--lexisflow-background); }
+      .bg-foreground { background-color: var(--lexisflow-foreground); }
+      .text-foreground { color: var(--lexisflow-foreground); }
+      .border-foreground { border-color: var(--lexisflow-foreground); }
+      .ring-foreground { --tw-ring-color: var(--lexisflow-foreground); }
+      .bg-card { background-color: var(--lexisflow-card); }
+      .text-card { color: var(--lexisflow-card); }
+      .border-card { border-color: var(--lexisflow-card); }
+      .ring-card { --tw-ring-color: var(--lexisflow-card); }
+      .bg-card-foreground { background-color: var(--lexisflow-card-foreground); }
+      .text-card-foreground { color: var(--lexisflow-card-foreground); }
+      .border-card-foreground { border-color: var(--lexisflow-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--lexisflow-card-foreground); }
+      .bg-popover { background-color: var(--lexisflow-popover); }
+      .text-popover { color: var(--lexisflow-popover); }
+      .border-popover { border-color: var(--lexisflow-popover); }
+      .ring-popover { --tw-ring-color: var(--lexisflow-popover); }
+      .bg-popover-foreground { background-color: var(--lexisflow-popover-foreground); }
+      .text-popover-foreground { color: var(--lexisflow-popover-foreground); }
+      .border-popover-foreground { border-color: var(--lexisflow-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--lexisflow-popover-foreground); }
+      .bg-primary { background-color: var(--lexisflow-primary); }
+      .text-primary { color: var(--lexisflow-primary); }
+      .border-primary { border-color: var(--lexisflow-primary); }
+      .ring-primary { --tw-ring-color: var(--lexisflow-primary); }
+      .bg-primary-foreground { background-color: var(--lexisflow-primary-foreground); }
+      .text-primary-foreground { color: var(--lexisflow-primary-foreground); }
+      .border-primary-foreground { border-color: var(--lexisflow-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--lexisflow-primary-foreground); }
+      .bg-muted { background-color: var(--lexisflow-muted); }
+      .text-muted { color: var(--lexisflow-muted); }
+      .border-muted { border-color: var(--lexisflow-muted); }
+      .ring-muted { --tw-ring-color: var(--lexisflow-muted); }
+      .bg-muted-foreground { background-color: var(--lexisflow-muted-foreground); }
+      .text-muted-foreground { color: var(--lexisflow-muted-foreground); }
+      .border-muted-foreground { border-color: var(--lexisflow-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--lexisflow-muted-foreground); }
+      .bg-border { background-color: var(--lexisflow-border); }
+      .text-border { color: var(--lexisflow-border); }
+      .border-border { border-color: var(--lexisflow-border); }
+      .ring-border { --tw-ring-color: var(--lexisflow-border); }
+      .bg-input { background-color: var(--lexisflow-input); }
+      .text-input { color: var(--lexisflow-input); }
+      .border-input { border-color: var(--lexisflow-input); }
+      .ring-input { --tw-ring-color: var(--lexisflow-input); }
+      .bg-ring { background-color: var(--lexisflow-ring); }
+      .text-ring { color: var(--lexisflow-ring); }
+      .border-ring { border-color: var(--lexisflow-ring); }
+      .ring-ring { --tw-ring-color: var(--lexisflow-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('lexisflow-theme');
+          if (t === 'dark') {
+            document.documentElement.classList.remove('light');
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <div class="reading-progress" aria-hidden="true"><div class="reading-progress-bar" id="reading-progress-bar"></div></div>
+
+    <a href="#main-content" class="skip-link">跳到主内容</a>
+
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a href="#" class="site-logo">lexisflow</a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="#" data-dom-id="nav-home">Home</a>
+          <a href="#">Archive</a>
+          <a href="#">About</a>
+          <a href="#">RSS</a>
+          <button type="button" class="theme-toggle" data-dom-id="theme-toggle" aria-label="切换暗色模式">
+            <i class="theme-icon icon-moon" data-lucide="moon" aria-hidden="true"></i>
+            <i class="theme-icon icon-sun" data-lucide="sun" aria-hidden="true"></i>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <article>
+        <header class="article-header">
+          <a href="#" data-dom-id="breadcrumb-blog" class="breadcrumb">Blog</a>
+          <h1 class="article-title">用 Go 实现一个分布式锁</h1>
+          <div class="article-meta">
+            <span class="avatar">L</span>
+            <span class="meta-author">losita</span>
+            <span class="meta-sep">·</span>
+            <time class="meta-date" datetime="2026-07-20">2026-07-20</time>
+            <span class="meta-sep">·</span>
+            <span class="meta-read">12 min read</span>
+          </div>
+        </header>
+
+        <div class="prose-with-toc">
+          <div class="prose-spacer" aria-hidden="true"></div>
+          <div class="prose-body">
+            <p>分布式锁是分布式系统中最基础也最容易出错的组件之一。单机时代的 <code>sync.Mutex</code> 在多进程环境下失效，而基于 Redis <code>SETNX</code> 的朴素方案又会遇到租约过期与 GC pause 交织导致的脑裂问题。本文从工程角度梳理几种主流实现方案的取舍。</p>
+
+            <h2 id="why-distributed-lock">为什么需要分布式锁</h2>
+            <p>分布式锁的核心诉求是跨进程互斥。当你有多个服务实例同时操作共享资源——比如扣减库存、生成唯一流水号、定时任务去重——就需要一个所有进程都认可的仲裁者。单机锁依赖内核态的原子指令，而分布式环境只能通过网络通信达成共识，这引入了两个新问题：网络分区导致的活锁，以及进程暂停（GC、长查询）导致的租约过期。</p>
+
+            <div class="code-block">
+              <span class="code-lang">go</span>
+              <button type="button" class="code-copy" aria-label="复制代码">
+                <i class="copy-icon" data-lucide="copy" aria-hidden="true"></i>
+                <span class="copy-done">Copied</span>
+              </button>
+<pre><code><span class="ln"><span class="tk-kw">package</span> distributed</span><span class="ln"></span><span class="ln"><span class="tk-kw">import</span> (</span><span class="ln">    <span class="tk-str">"context"</span></span><span class="ln">    <span class="tk-str">"time"</span></span><span class="ln">)</span><span class="ln"></span><span class="ln"><span class="tk-cmt">// Locker 基于租约的分布式锁</span></span><span class="ln"><span class="tk-kw">type</span> Locker <span class="tk-kw">struct</span> {</span><span class="ln">    client EtcdClient</span><span class="ln">    lease  int64</span><span class="ln">}</span><span class="ln"></span><span class="ln"><span class="tk-cmt">// Acquire 获取锁，返回 fencing token 用于防御脑裂</span></span><span class="ln"><span class="tk-kw">func</span> (l *Locker) <span class="tk-fn">Acquire</span>(ctx <span class="tk-kw">context</span>.Context, key string) (int64, error) {</span><span class="ln">    lease, err := l.client.<span class="tk-fn">Grant</span>(ctx, l.lease)</span><span class="ln">    <span class="tk-kw">if</span> err != <span class="tk-kw">nil</span> {</span><span class="ln">        <span class="tk-kw">return</span> <span class="tk-num">0</span>, err</span><span class="ln">    }</span><span class="ln">    <span class="tk-kw">return</span> lease.ID, l.client.<span class="tk-fn">Put</span>(ctx, key, key, lease.ID)</span><span class="ln">}</span></code></pre>
+            </div>
+
+            <p>这段代码基于 etcd 的 lease 机制实现。关键在于 <code>Acquire</code> 返回的 fencing token——一个单调递增的整数。持有锁的客户端在写入下游存储时必须携带这个 token，存储层通过比较 token 拒绝旧锁持有者的写入，从而即使原持有者因 GC pause 过期了租约，也不会造成数据损坏。这种防御性设计比单纯依赖 TTL 续约要可靠得多。</p>
+
+            <h2 id="impl-comparison">主流实现方案对比</h2>
+            <p>选型时需要在可用性、一致性强度与运维成本之间取舍。没有银弹，只有更适合场景的权衡。</p>
+
+            <h3 id="redis-setnx">Redis SETNX 朴素方案</h3>
+            <p>最经典的方案是 <code>SET key value NX PX ttl</code>。优点是实现简单、延迟低；缺点是 TTL 到期与 GC pause 叠加时可能产生脑裂——两个客户端同时认为自己持有锁。Redisson 的看门狗续约缓解了 TTL 过期问题，但跨节点故障切换（主从复制异步）仍可能丢锁。</p>
+
+            <h3 id="etcd-lease">etcd Lease 方案</h3>
+            <p>etcd 基于 Raft 强一致协议，lease 绑定到 leader 节点的心跳，过期时间可预测。配合 <code>txn</code> 原子比较即可实现安全的加锁/解锁。代价是依赖 etcd 集群，运维成本高于 Redis。本文示例采用的就是这种方案。</p>
+
+            <h3 id="zookeeper">ZooKeeper 临时节点</h3>
+            <p>ZooKeeper 通过临时顺序节点实现公平锁：客户端创建节点后检查自己是否为序号最小者，不是则监听前一个节点删除事件。优点是天然支持公平排队与锁重入；缺点是 API 啰嗦、session 过期机制在长 GC 下仍会失效，且 ZK 集群写性能是瓶颈。</p>
+
+            <h2 id="fencing-token">Fencing Token 防御脑裂</h2>
+            <p>无论选哪种方案，只要存在租约过期 + 进程暂停，就可能有"僵尸锁持有者"继续写下游。Fencing token 是唯一彻底的防御手段：锁服务每次授予锁时附带一个单调递增的 token，下游存储拒绝低于已知最大 token 的写入。</p>
+
+            <div class="code-block">
+              <span class="code-lang">go</span>
+              <button type="button" class="code-copy" aria-label="复制代码">
+                <i class="copy-icon" data-lucide="copy" aria-hidden="true"></i>
+                <span class="copy-done">Copied</span>
+              </button>
+<pre><code><span class="ln"><span class="tk-cmt">// Store 写入时校验 fencing token</span></span><span class="ln"><span class="tk-kw">func</span> (s *Store) <span class="tk-fn">Write</span>(ctx <span class="tk-kw">context</span>.Context, key, val string, token int64) error {</span><span class="ln">    cur, err := s.<span class="tk-fn">getFencing</span>(key)</span><span class="ln">    <span class="tk-kw">if</span> err != <span class="tk-kw">nil</span> {</span><span class="ln">        <span class="tk-kw">return</span> err</span><span class="ln">    }</span><span class="ln">    <span class="tk-kw">if</span> token &lt; cur {</span><span class="ln">        <span class="tk-kw">return</span> ErrStaleLock</span><span class="ln">    }</span><span class="ln">    <span class="tk-kw">return</span> s.<span class="tk-fn">set</span>(ctx, key, val, token)</span><span class="ln">}</span></code></pre>
+            </div>
+
+            <p>这段代码展示了下游存储的防御逻辑。即使旧持有者的请求因网络延迟晚到，<code>token &lt; cur</code> 的判断也会让写入被拒绝。这种"乐观检查 + 单调序号"的模式在分布式数据库里非常常见。</p>
+
+            <h2 id="engineering-practices">工程实践建议</h2>
+            <p>第一，锁的粒度尽可能细——锁整个资源池远比锁单条记录更容易成为瓶颈。第二，永远给锁设置合理的 TTL 上限，避免持有者崩溃后锁永不释放。第三，加锁路径要幂等，重试时不要假设上一次一定失败。第四，监控锁等待时长与持有时长，长尾是容量预警的早期信号。最后，能不用分布式锁就不用——很多场景下幂等键 + 唯一约束比锁更简单也更可靠。</p>
+          </div>
+
+          <aside class="toc" aria-label="文章目录">
+            <div class="toc-inner">
+              <p class="toc-title">目录</p>
+              <nav class="toc-nav">
+                <a href="#why-distributed-lock" class="toc-link toc-h2" data-dom-id="toc-link-1">为什么需要分布式锁</a>
+                <a href="#impl-comparison" class="toc-link toc-h2" data-dom-id="toc-link-2">主流实现方案对比</a>
+                <a href="#redis-setnx" class="toc-link toc-h3" data-dom-id="toc-link-3">Redis SETNX 朴素方案</a>
+                <a href="#etcd-lease" class="toc-link toc-h3" data-dom-id="toc-link-4">etcd Lease 方案</a>
+                <a href="#zookeeper" class="toc-link toc-h3" data-dom-id="toc-link-5">ZooKeeper 临时节点</a>
+                <a href="#fencing-token" class="toc-link toc-h2" data-dom-id="toc-link-6">Fencing Token 防御脑裂</a>
+                <a href="#engineering-practices" class="toc-link toc-h2" data-dom-id="toc-link-7">工程实践建议</a>
+              </nav>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="article-footer">
+          <div class="tag-list">
+            <a href="#" class="tag">Go</a>
+            <a href="#" class="tag">分布式</a>
+            <a href="#" class="tag">etcd</a>
+            <a href="#" class="tag">并发</a>
+          </div>
+          <hr class="article-divider">
+
+          <section class="author-card" aria-label="作者信息">
+            <div class="author-avatar" aria-hidden="true">L</div>
+            <div class="author-info">
+              <div class="author-name-row">
+                <span class="author-name">losita</span>
+                <nav class="author-social" aria-label="作者社交链接">
+                  <a href="#" aria-label="GitHub"><i data-lucide="github" aria-hidden="true"></i></a>
+                  <a href="#" aria-label="Twitter"><i data-lucide="twitter" aria-hidden="true"></i></a>
+                  <a href="#" aria-label="Email"><i data-lucide="mail" aria-hidden="true"></i></a>
+                </nav>
+              </div>
+              <p class="author-bio">后端工程师，关注分布式系统与 Go 工程。</p>
+            </div>
+          </section>
+
+          <nav class="prev-next-nav" aria-label="文章导航">
+            <a href="#" class="prev-post">
+              <span class="nav-label"><i data-lucide="arrow-left" aria-hidden="true"></i> Previous Post</span>
+              <span class="nav-title">React 19 的新特性解析</span>
+            </a>
+            <a href="#" class="next-post">
+              <span class="nav-label">Next Post <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+              <span class="nav-title">从 Viper 到自研配置中心</span>
+            </a>
+          </nav>
+
+          <section class="related-posts" aria-label="相关文章">
+            <h2 class="related-title">相关文章</h2>
+            <div class="related-grid">
+              <a href="#" class="related-card">
+                <span class="related-card-title">Go context 源码精读</span>
+                <time class="related-card-date" datetime="2026-06-12">2026-06-12</time>
+              </a>
+              <a href="#" class="related-card">
+                <span class="related-card-title">Raft 协议图解</span>
+                <time class="related-card-date" datetime="2026-05-30">2026-05-30</time>
+              </a>
+              <a href="#" class="related-card">
+                <span class="related-card-title">etcd 性能调优实战</span>
+                <time class="related-card-date" datetime="2026-04-18">2026-04-18</time>
+              </a>
+            </div>
+          </section>
+        </footer>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <span class="footer-copy">© 2026 losita.</span>
+        <nav class="footer-social">
+          <a href="#">GitHub</a>
+          <a href="#">Twitter</a>
+          <a href="#">Email</a>
+        </nav>
+      </div>
+    </footer>
+
+    <button type="button" class="back-to-top" data-dom-id="back-to-top" aria-label="回到顶部">
+      <i data-lucide="arrow-up" aria-hidden="true"></i>
+    </button>
+
+    <style>
+      /* ===== Base ===== */
+      body {
+        font-family: var(--font-sans);
+        background: var(--color-bg);
+        color: var(--color-text);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ===== Reading Progress ===== */
+      .reading-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: transparent;
+        z-index: 60;
+        pointer-events: none;
+      }
+      .reading-progress-bar {
+        height: 100%;
+        width: 0%;
+        background: var(--color-brand);
+        transition: width 80ms linear;
+      }
+
+      /* ===== Skip Link ===== */
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 100;
+        padding: var(--space-2) var(--space-4);
+        background: var(--color-bg);
+        color: var(--color-text);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        font-size: var(--text-sm);
+        text-decoration: none;
+      }
+      .skip-link:focus {
+        left: var(--space-4);
+        top: var(--space-4);
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+      }
+
+      /* ===== Sticky Header ===== */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+        border-bottom: 1px solid var(--color-border);
+      }
+      .site-header-inner {
+        max-width: var(--container-full);
+        margin: 0 auto;
+        padding: 0 var(--space-8);
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .site-logo {
+        font-weight: 600;
+        font-size: var(--text-lg);
+        color: var(--color-text);
+        text-decoration: none;
+      }
+      .site-nav {
+        display: flex;
+        align-items: center;
+        gap: var(--space-6);
+      }
+      .site-nav a {
+        font-size: var(--text-sm);
+        color: var(--color-text-secondary);
+        text-decoration: none;
+        transition: color var(--transition-duration) var(--transition-easing);
+      }
+      .site-nav a:hover {
+        color: var(--color-text);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .site-nav a:focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+      }
+      .site-nav a:active {
+        color: var(--color-brand);
+      }
+      .theme-toggle {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-md);
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        color: var(--color-text-secondary);
+        transition: background var(--transition-duration) var(--transition-easing), color var(--transition-duration) var(--transition-easing);
+      }
+      .theme-toggle:hover {
+        background: var(--color-bg-muted);
+        color: var(--color-text);
+      }
+      .theme-toggle:focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+      }
+      .theme-toggle .theme-icon {
+        width: 18px;
+        height: 18px;
+        display: inline-flex;
+      }
+      .theme-toggle .theme-icon svg { width: 18px; height: 18px; }
+      .light .theme-toggle .icon-sun { display: none; }
+      .dark .theme-toggle .icon-moon { display: none; }
+
+      /* ===== Article Header ===== */
+      .article-header {
+        max-width: calc(var(--container-prose) + 200px + 200px + var(--space-12) * 2);
+        margin: 0 auto;
+        padding: var(--space-16) var(--space-8) 0;
+      }
+      /* 文章标题区内容对齐到 prose-with-toc 的文章栏（左留白 200px + gap 48px） */
+      .article-header > * {
+        max-width: var(--container-prose);
+        margin-left: calc(200px + var(--space-12));
+        margin-right: auto;
+      }
+      .breadcrumb {
+        font-size: var(--text-xs);
+        color: var(--color-text-muted);
+        text-decoration: none;
+        transition: color var(--transition-duration) var(--transition-easing);
+      }
+      .breadcrumb:hover { color: var(--color-text); }
+      .breadcrumb:focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+      }
+      .article-title {
+        font-size: clamp(30px, 3.5vw, 40px);
+        font-weight: 700;
+        color: var(--color-text);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin-top: var(--space-4);
+        margin-bottom: 0;
+      }
+      .article-meta {
+        margin-top: var(--space-6);
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+      }
+      .avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-full);
+        background: var(--color-bg-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--text-sm);
+        font-weight: 600;
+        color: var(--color-text-secondary);
+        flex-shrink: 0;
+      }
+      .meta-author {
+        font-size: var(--text-sm);
+        font-weight: 500;
+        color: var(--color-text);
+      }
+      .meta-sep,
+      .meta-date,
+      .meta-read {
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+      }
+
+      /* ===== Prose + TOC Two-column ===== */
+      /* 三栏 grid：左留白 + 文章居中 + 目录靠右，文章中线对齐容器中线 */
+      .prose-with-toc {
+        max-width: calc(var(--container-prose) + 200px + 200px + var(--space-12) * 2);
+        margin: var(--space-8) auto 0;
+        padding: 0 var(--space-8);
+        display: grid;
+        grid-template-columns: 200px minmax(0, var(--container-prose)) 200px;
+        gap: var(--space-12);
+        align-items: start;
+      }
+      /* 左留白栏：空 div 占位，让文章视觉居中 */
+      .prose-spacer { width: 100%; }
+      .prose-body { min-width: 0; }
+      .prose-body p {
+        font-size: var(--text-base);
+        line-height: 1.6;
+        color: var(--color-text);
+        margin: 0 0 var(--space-4);
+      }
+      .prose-body h2 {
+        font-size: var(--text-2xl);
+        font-weight: 600;
+        color: var(--color-text);
+        line-height: 1.3;
+        margin-top: var(--space-12);
+        margin-bottom: var(--space-6);
+        scroll-margin-top: 80px;
+      }
+      .prose-body h3 {
+        font-size: var(--text-lg);
+        font-weight: 600;
+        color: var(--color-text);
+        line-height: 1.4;
+        margin-top: var(--space-8);
+        margin-bottom: var(--space-3);
+        scroll-margin-top: 80px;
+      }
+      .prose-body code {
+        background: var(--color-bg-subtle);
+        padding: 2px 6px;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+        color: var(--color-code-text);
+      }
+      .prose-body a {
+        color: var(--color-link);
+        text-decoration: none;
+        transition: color var(--transition-duration) var(--transition-easing);
+      }
+      .prose-body a:hover {
+        color: var(--color-link-hover);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .prose-body a:focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+      }
+      .prose-body a:active { color: var(--color-brand); }
+
+      /* ===== TOC ===== */
+      .toc {
+        position: sticky;
+        top: 80px;
+        max-height: calc(100vh - 96px);
+        overflow-y: auto;
+      }
+      .toc-inner { padding-left: var(--space-4); }
+      .toc-title {
+        font-size: var(--text-xs);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--color-text-muted);
+        margin: 0 0 var(--space-3);
+        font-weight: 600;
+      }
+      .toc-nav {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+        border-left: 2px solid var(--color-border);
+        padding-left: var(--space-3);
+      }
+      .toc-link {
+        font-size: var(--text-sm);
+        line-height: 1.45;
+        color: var(--color-text-muted);
+        text-decoration: none;
+        padding: 2px 0;
+        transition: color var(--transition-duration) var(--transition-easing);
+        border-left: 2px solid transparent;
+        margin-left: calc(-1 * var(--space-3) - 2px);
+        padding-left: var(--space-3);
+      }
+      .toc-link.toc-h3 { padding-left: calc(var(--space-3) + var(--space-3)); font-size: var(--text-xs); }
+      .toc-link:hover { color: var(--color-text); }
+      .toc-link:focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+        border-radius: var(--radius-sm);
+      }
+      .toc-link.is-active {
+        color: var(--color-text);
+        border-left-color: var(--color-brand);
+        font-weight: 500;
+      }
+
+      /* ===== Code Block ===== */
+      .code-block {
+        position: relative;
+        background: var(--color-bg-subtle);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        padding: 40px 20px 16px 0;
+        box-shadow: var(--shadow-sm);
+        margin: var(--space-6) 0;
+        overflow: hidden;
+      }
+      .code-lang {
+        position: absolute;
+        top: 8px;
+        left: 16px;
+        font-size: var(--text-xs);
+        color: var(--color-text-muted);
+        font-family: var(--font-mono);
+      }
+      .code-copy {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        min-width: 32px;
+        height: 28px;
+        padding: 0 var(--space-2);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-1);
+        border: none;
+        background: transparent;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        color: var(--color-text-muted);
+        opacity: 0.4;
+        font-size: var(--text-xs);
+        font-family: var(--font-sans);
+        transition: opacity var(--transition-duration) var(--transition-easing), background var(--transition-duration) var(--transition-easing), color var(--transition-duration) var(--transition-easing);
+      }
+      .code-copy:hover {
+        background: var(--color-bg-muted);
+        color: var(--color-text);
+        opacity: 1;
+      }
+      .code-block:hover .code-copy { opacity: 1; }
+      .code-copy:focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+        opacity: 1;
+      }
+      .code-copy .copy-done { display: none; color: var(--color-brand); }
+      .code-copy.is-copied .copy-icon { display: none; }
+      .code-copy.is-copied .copy-done { display: inline; }
+      .code-copy .copy-icon svg { width: 14px; height: 14px; }
+
+      .code-block pre {
+        margin: 0;
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+        line-height: 1.6;
+        padding-left: var(--space-4);
+      }
+      .code-block code {
+        color: var(--color-code-text);
+        font-family: var(--font-mono);
+        counter-reset: ln;
+        display: block;
+      }
+      .code-block .ln {
+        display: block;
+        counter-increment: ln;
+        white-space: pre;
+      }
+      .code-block .ln::before {
+        content: counter(ln, decimal-leading-zero);
+        display: inline-block;
+        width: 2.5em;
+        margin-right: var(--space-4);
+        text-align: right;
+        color: var(--color-text-muted);
+        font-size: var(--text-xs);
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .code-block pre::-webkit-scrollbar { height: 6px; }
+      .code-block pre::-webkit-scrollbar-thumb {
+        background: var(--color-border);
+        border-radius: 3px;
+      }
+      .code-block pre::-webkit-scrollbar-track { background: transparent; }
+
+      /* syntax tokens */
+      .tk-kw { color: var(--color-code-keyword); }
+      .tk-str { color: var(--color-code-string); }
+      .tk-cmt { color: var(--color-code-comment); font-style: italic; }
+      .tk-fn { color: var(--color-code-function); }
+      .tk-num { color: var(--color-code-number); }
+
+      /* ===== Article Footer ===== */
+      .article-footer {
+        max-width: calc(var(--container-prose) + 200px + 200px + var(--space-12) * 2);
+        margin: 0 auto;
+        padding: 0 var(--space-8);
+      }
+      /* 文末区域内容对齐到文章栏中线 */
+      .article-footer > * {
+        max-width: var(--container-prose);
+        margin-left: calc(200px + var(--space-12));
+        margin-right: auto;
+      }
+      .tag-list {
+        margin-top: var(--space-16);
+        display: flex;
+        gap: var(--space-2);
+        flex-wrap: wrap;
+      }
+      .tag {
+        border-radius: var(--radius-full);
+        padding: 4px 12px;
+        background: var(--color-bg-subtle);
+        font-size: var(--text-xs);
+        color: var(--color-text-secondary);
+        text-decoration: none;
+        transition: background var(--transition-duration) var(--transition-easing), color var(--transition-duration) var(--transition-easing);
+      }
+      .tag:hover {
+        background: var(--color-bg-muted);
+        color: var(--color-text);
+      }
+      .tag:focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+      }
+      .article-divider {
+        margin: var(--space-8) 0;
+        border: none;
+        border-top: 1px solid var(--color-border);
+      }
+
+      /* ===== Author Card ===== */
+      .author-card {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        background: var(--color-bg-subtle);
+        border-radius: var(--radius-lg);
+        padding: var(--space-6);
+        margin-bottom: var(--space-8);
+      }
+      .author-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-full);
+        background: var(--color-bg-muted);
+        color: var(--color-text-secondary);
+        font-size: var(--text-lg);
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .author-info { min-width: 0; flex: 1; }
+      .author-name-row {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        flex-wrap: wrap;
+      }
+      .author-name {
+        font-size: var(--text-base);
+        font-weight: 500;
+        color: var(--color-text);
+      }
+      .author-social {
+        display: flex;
+        gap: var(--space-3);
+      }
+      .author-social a {
+        display: inline-flex;
+        color: var(--color-text-muted);
+        transition: color var(--transition-duration) var(--transition-easing);
+      }
+      .author-social a:hover { color: var(--color-text); }
+      .author-social a:focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+        border-radius: var(--radius-sm);
+      }
+      .author-social a svg { width: 16px; height: 16px; }
+      .author-bio {
+        margin: var(--space-1) 0 0;
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+        line-height: 1.5;
+      }
+
+      /* ===== Prev / Next ===== */
+      .prev-next-nav {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-4);
+      }
+      .prev-post,
+      .next-post {
+        display: flex;
+        flex-direction: column;
+        text-decoration: none;
+      }
+      .next-post {
+        text-align: right;
+        align-items: flex-end;
+      }
+      .nav-label {
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+        transition: transform var(--transition-duration) var(--transition-easing);
+      }
+      .nav-label svg { width: 14px; height: 14px; }
+      .nav-title {
+        font-size: var(--text-base);
+        color: var(--color-text);
+        margin-top: var(--space-1);
+        transition: color var(--transition-duration) var(--transition-easing);
+      }
+      .prev-post:hover .nav-title,
+      .next-post:hover .nav-title { color: var(--color-link-hover); }
+      .prev-post:hover .nav-label { transform: translateX(-2px); }
+      .next-post:hover .nav-label { transform: translateX(2px); }
+      .prev-post:focus-visible,
+      .next-post:focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+      }
+
+      /* ===== Related Posts ===== */
+      .related-posts { margin-top: var(--space-12); }
+      .related-title {
+        font-size: var(--text-lg);
+        font-weight: 600;
+        color: var(--color-text);
+        margin: 0 0 var(--space-4);
+      }
+      .related-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-4);
+      }
+      .related-card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        padding: var(--space-4);
+        text-decoration: none;
+        transition: border-color var(--transition-duration) var(--transition-easing), background var(--transition-duration) var(--transition-easing);
+      }
+      .related-card:hover {
+        border-color: var(--color-border-strong);
+        background: var(--color-bg-subtle);
+      }
+      .related-card:focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+      }
+      .related-card-title {
+        font-size: var(--text-sm);
+        font-weight: 500;
+        color: var(--color-text);
+        line-height: 1.4;
+      }
+      .related-card-date {
+        font-size: var(--text-xs);
+        color: var(--color-text-muted);
+      }
+
+      /* ===== Site Footer ===== */
+      .site-footer {
+        border-top: 1px solid var(--color-border);
+        padding: var(--space-12) 0;
+        margin-top: var(--space-16);
+      }
+      .site-footer-inner {
+        max-width: var(--container-full);
+        margin: 0 auto;
+        padding: 0 var(--space-8);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .footer-copy {
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+      }
+      .footer-social { display: flex; gap: var(--space-4); }
+      .footer-social a {
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+        text-decoration: none;
+        transition: color var(--transition-duration) var(--transition-easing);
+      }
+      .footer-social a:hover { color: var(--color-text); }
+      .footer-social a:focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+      }
+
+      /* ===== Back to Top ===== */
+      .back-to-top {
+        position: fixed;
+        right: var(--space-8);
+        bottom: var(--space-8);
+        width: 40px;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-full);
+        border: 1px solid var(--color-brand);
+        background: var(--color-bg);
+        color: var(--color-brand);
+        cursor: pointer;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(var(--space-2));
+        transition: opacity var(--transition-duration) var(--transition-easing), visibility var(--transition-duration) var(--transition-easing), transform var(--transition-duration) var(--transition-easing), background var(--transition-duration) var(--transition-easing), color var(--transition-duration) var(--transition-easing);
+        z-index: 45;
+        box-shadow: var(--shadow-sm);
+      }
+      .back-to-top.is-visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+      .back-to-top:hover {
+        background: var(--color-brand);
+        color: var(--lexisflow-primary-foreground);
+      }
+      .back-to-top:focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+      }
+      .back-to-top svg { width: 18px; height: 18px; }
+
+      /* ===== Responsive ===== */
+      @media (max-width: 1023px) {
+        .prose-with-toc {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0;
+        }
+        .prose-spacer { display: none; }
+        .toc { display: none; }
+        .article-header > * { margin-left: auto; }
+        .article-header { max-width: var(--container-prose); }
+        .article-footer > * { margin-left: auto; }
+        .article-footer { max-width: var(--container-prose); }
+      }
+      @media (max-width: 640px) {
+        .prev-next-nav {
+          flex-direction: column;
+          gap: var(--space-6);
+        }
+        .next-post {
+          text-align: left;
+          align-items: flex-start;
+        }
+        .related-grid { grid-template-columns: 1fr; }
+        .site-footer-inner {
+          flex-direction: column;
+          gap: var(--space-4);
+          align-items: flex-start;
+        }
+        .author-card {
+          flex-direction: column;
+          text-align: center;
+          align-items: center;
+        }
+        .author-name-row { justify-content: center; }
+        .back-to-top { right: var(--space-4); bottom: var(--space-4); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+        html { scroll-behavior: auto; }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        html { scroll-behavior: smooth; }
+      }
+    </style>
+
+    <script>
+      (function () {
+        var doc = document;
+        var docEl = doc.documentElement;
+
+        // ===== Theme Toggle =====
+        var themeToggle = doc.querySelector('[data-dom-id="theme-toggle"]');
+        function applyTheme(theme) {
+          if (theme === 'dark') {
+            docEl.classList.remove('light');
+            docEl.classList.add('dark');
+          } else {
+            docEl.classList.remove('dark');
+            docEl.classList.add('light');
+          }
+        }
+        if (themeToggle) {
+          themeToggle.addEventListener('click', function () {
+            var isDark = docEl.classList.contains('dark');
+            var next = isDark ? 'light' : 'dark';
+            applyTheme(next);
+            try { localStorage.setItem('lexisflow-theme', next); } catch (e) {}
+          });
+        }
+
+        // ===== Reading Progress =====
+        var bar = doc.getElementById('reading-progress-bar');
+        function updateProgress() {
+          var sh = docEl.scrollHeight - docEl.clientHeight;
+          var ratio = sh > 0 ? (docEl.scrollTop / sh) : 0;
+          if (ratio < 0) ratio = 0;
+          if (ratio > 1) ratio = 1;
+          if (bar) bar.style.width = (ratio * 100) + '%';
+        }
+
+        // ===== Back to Top =====
+        var backTop = doc.querySelector('[data-dom-id="back-to-top"]');
+        function updateBackTop() {
+          if (!backTop) return;
+          if (docEl.scrollTop > 500) {
+            backTop.classList.add('is-visible');
+          } else {
+            backTop.classList.remove('is-visible');
+          }
+        }
+        if (backTop) {
+          backTop.addEventListener('click', function () {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+
+        // scroll listener (passive)
+        function onScroll() {
+          updateProgress();
+          updateBackTop();
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        updateProgress();
+        updateBackTop();
+
+        // ===== TOC Active Highlight (IntersectionObserver) =====
+        var tocLinks = Array.prototype.slice.call(doc.querySelectorAll('.toc-link'));
+        var linkMap = {};
+        tocLinks.forEach(function (l) {
+          var id = l.getAttribute('href');
+          if (id && id.charAt(0) === '#') linkMap[id.slice(1)] = l;
+        });
+        var sections = Object.keys(linkMap).map(function (id) {
+          return doc.getElementById(id);
+        }).filter(Boolean);
+
+        if ('IntersectionObserver' in window && sections.length) {
+          var activeId = null;
+          function setActive(id) {
+            if (activeId === id) return;
+            activeId = id;
+            tocLinks.forEach(function (l) { l.classList.remove('is-active'); });
+            if (id && linkMap[id]) linkMap[id].classList.add('is-active');
+          }
+          var observer = new IntersectionObserver(function (entries) {
+            // 选择当前最靠近视口顶部且可见的标题
+            var visible = entries
+              .filter(function (e) { return e.isIntersecting; })
+              .sort(function (a, b) {
+                return a.boundingClientRect.top - b.boundingClientRect.top;
+              });
+            if (visible.length) {
+              setActive(visible[0].target.id);
+            }
+          }, {
+            rootMargin: '-80px 0px -70% 0px',
+            threshold: [0, 1]
+          });
+          sections.forEach(function (s) { observer.observe(s); });
+          // 初始默认第一个
+          if (sections[0]) setActive(sections[0].id);
+        }
+
+        // ===== Code Copy =====
+        var copyButtons = doc.querySelectorAll('.code-copy');
+        copyButtons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var block = btn.closest('.code-block');
+            var codeEl = block ? block.querySelector('code') : null;
+            if (!codeEl) return;
+            var text = codeEl.innerText;
+            function showCopied() {
+              btn.classList.add('is-copied');
+              setTimeout(function () { btn.classList.remove('is-copied'); }, 1500);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(showCopied, function () {
+                fallbackCopy(text); showCopied();
+              });
+            } else {
+              fallbackCopy(text); showCopied();
+            }
+          });
+        });
+        function fallbackCopy(text) {
+          var ta = doc.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          doc.body.appendChild(ta);
+          ta.select();
+          try { doc.execCommand('copy'); } catch (e) {}
+          doc.body.removeChild(ta);
+        }
+
+        // ===== TOC smooth scroll (account for sticky header) =====
+        tocLinks.forEach(function (l) {
+          l.addEventListener('click', function (e) {
+            var href = l.getAttribute('href');
+            if (!href || href.charAt(0) !== '#') return;
+            var target = doc.getElementById(href.slice(1));
+            if (!target) return;
+            e.preventDefault();
+            var rect = target.getBoundingClientRect();
+            var top = rect.top + window.pageYOffset - 76;
+            window.scrollTo({ top: top, behavior: 'smooth' });
+          });
+        });
+      })();
+    </script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

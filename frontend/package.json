@@ -10,8 +10,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@types/prismjs": "^1.26.6",
+    "axios": "^1.18.1",
+    "prismjs": "^1.30.0",
     "react": "^19.2.7",
-    "react-dom": "^19.2.7"
+    "react-dom": "^19.2.7",
+    "react-router-dom": "^7.18.1",
+    "vditor": "^3.11.2"
   },
   "devDependencies": {
     "@types/node": "^24.13.2",

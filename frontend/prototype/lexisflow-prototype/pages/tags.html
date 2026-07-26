@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>标签 — 主题聚合</title>
+    <style id="theme-vars">
+/* lexisflow design tokens — source of truth: frontend/docs/design-spec.md §2 */
+/* 主基调：工程感极简，纯灰阶配色 + 单一品牌色 #2563EB（spec accent） */
+/* brandPrefix = lexisflow */
+
+:root,
+.light {
+  /* spec §2.1 Light Mode — 原始 token */
+  --color-bg: #FFFFFF;
+  --color-bg-subtle: #FAFAFA;
+  --color-bg-muted: #F5F5F5;
+  --color-border: #EBEBEB;
+  --color-border-strong: #D4D4D4;
+  --color-text: #0D0D0D;
+  --color-text-secondary: #3C3C43;
+  --color-text-muted: #737373;
+  --color-link: #171717;
+  --color-link-hover: #000000;
+  --color-brand: #2563EB; /* spec --color-accent，作为单一品牌色 */
+  --color-code-text: #171717;
+  --color-code-keyword: #7C3AED;
+  --color-code-string: #16A34A;
+  --color-code-comment: #737373;
+  --color-code-function: #2563EB;
+  --color-code-number: #DC2626;
+
+  /* spec §2.3 字体 */
+  --font-sans: 'Geist Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+
+  /* spec §2.4 字号阶梯 */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+
+  /* spec §2.5 间距栅格（8px 节奏） */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* spec §2.6 圆角 */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+
+  /* spec §2.7 阴影 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  /* spec §2.8 过渡 */
+  --transition-duration: 150ms;
+  --transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 100ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* spec §2.9 内容容器宽度 */
+  --container-prose: 720px;
+  --container-wide: 1080px;
+  --container-full: 1280px;
+
+  /* brand 语义别名 — apply-html-head-contract.mjs head 基础设施 */
+  --lexisflow-background: var(--color-bg);
+  --lexisflow-foreground: var(--color-text);
+  --lexisflow-card: var(--color-bg-subtle);
+  --lexisflow-card-foreground: var(--color-text);
+  --lexisflow-popover: var(--color-bg);
+  --lexisflow-popover-foreground: var(--color-text);
+  --lexisflow-primary: var(--color-brand);
+  --lexisflow-primary-foreground: #FFFFFF;
+  --lexisflow-muted: var(--color-bg-muted);
+  --lexisflow-muted-foreground: var(--color-text-muted);
+  --lexisflow-border: var(--color-border);
+  --lexisflow-input: var(--color-border);
+  --lexisflow-ring: var(--color-brand);
+  --lexisflow-radius-sm: var(--radius-sm);
+  --lexisflow-radius-md: var(--radius-md);
+  --lexisflow-radius-lg: var(--radius-lg);
+  --lexisflow-font-sans: var(--font-sans);
+  --lexisflow-font-mono: var(--font-mono);
+}
+
+/* spec §2.2 Dark Mode — 一等公民预留（CSS 变量层切换） */
+.dark,
+[data-theme='dark'] {
+  --color-bg: #0A0A0A;
+  --color-bg-subtle: #141414;
+  --color-bg-muted: #1F1F1F;
+  --color-border: #262626;
+  --color-border-strong: #404040;
+  --color-text: #FAFAFA;
+  --color-text-secondary: #A3A3A3;
+  --color-text-muted: #737373;
+  --color-link: #FAFAFA;
+  --color-link-hover: #FFFFFF;
+  --color-brand: #3B82F6;
+  --color-code-text: #E5E5E5;
+  --color-code-keyword: #A78BFA;
+  --color-code-string: #4ADE80;
+  --color-code-comment: #737373;
+  --color-code-function: #60A5FA;
+  --color-code-number: #F87171;
+
+  --lexisflow-background: var(--color-bg);
+  --lexisflow-foreground: var(--color-text);
+  --lexisflow-card: var(--color-bg-subtle);
+  --lexisflow-card-foreground: var(--color-text);
+  --lexisflow-popover: var(--color-bg);
+  --lexisflow-popover-foreground: var(--color-text);
+  --lexisflow-primary: var(--color-brand);
+  --lexisflow-primary-foreground: #0A0A0A;
+  --lexisflow-muted: var(--color-bg-muted);
+  --lexisflow-muted-foreground: var(--color-text-muted);
+  --lexisflow-border: var(--color-border);
+  --lexisflow-input: var(--color-border);
+  --lexisflow-ring: var(--color-brand);
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--lexisflow-background);
+    --color-foreground: var(--lexisflow-foreground);
+    --color-card: var(--lexisflow-card);
+    --color-card-foreground: var(--lexisflow-card-foreground);
+    --color-popover: var(--lexisflow-popover);
+    --color-popover-foreground: var(--lexisflow-popover-foreground);
+    --color-primary: var(--lexisflow-primary);
+    --color-primary-foreground: var(--lexisflow-primary-foreground);
+    --color-muted: var(--lexisflow-muted);
+    --color-muted-foreground: var(--lexisflow-muted-foreground);
+    --color-border: var(--lexisflow-border);
+    --color-input: var(--lexisflow-input);
+    --color-ring: var(--lexisflow-ring);
+    --radius-sm: var(--lexisflow-radius-sm);
+    --radius-md: var(--lexisflow-radius-md);
+    --radius-lg: var(--lexisflow-radius-lg);
+  }
+  @layer base {
+    body { background: var(--lexisflow-background); color: var(--lexisflow-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-background { background-color: var(--lexisflow-background); }
+      .text-background { color: var(--lexisflow-background); }
+      .border-background { border-color: var(--lexisflow-background); }
+      .ring-background { --tw-ring-color: var(--lexisflow-background); }
+      .bg-foreground { background-color: var(--lexisflow-foreground); }
+      .text-foreground { color: var(--lexisflow-foreground); }
+      .border-foreground { border-color: var(--lexisflow-foreground); }
+      .ring-foreground { --tw-ring-color: var(--lexisflow-foreground); }
+      .bg-card { background-color: var(--lexisflow-card); }
+      .text-card { color: var(--lexisflow-card); }
+      .border-card { border-color: var(--lexisflow-card); }
+      .ring-card { --tw-ring-color: var(--lexisflow-card); }
+      .bg-card-foreground { background-color: var(--lexisflow-card-foreground); }
+      .text-card-foreground { color: var(--lexisflow-card-foreground); }
+      .border-card-foreground { border-color: var(--lexisflow-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--lexisflow-card-foreground); }
+      .bg-popover { background-color: var(--lexisflow-popover); }
+      .text-popover { color: var(--lexisflow-popover); }
+      .border-popover { border-color: var(--lexisflow-popover); }
+      .ring-popover { --tw-ring-color: var(--lexisflow-popover); }
+      .bg-popover-foreground { background-color: var(--lexisflow-popover-foreground); }
+      .text-popover-foreground { color: var(--lexisflow-popover-foreground); }
+      .border-popover-foreground { border-color: var(--lexisflow-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--lexisflow-popover-foreground); }
+      .bg-primary { background-color: var(--lexisflow-primary); }
+      .text-primary { color: var(--lexisflow-primary); }
+      .border-primary { border-color: var(--lexisflow-primary); }
+      .ring-primary { --tw-ring-color: var(--lexisflow-primary); }
+      .bg-primary-foreground { background-color: var(--lexisflow-primary-foreground); }
+      .text-primary-foreground { color: var(--lexisflow-primary-foreground); }
+      .border-primary-foreground { border-color: var(--lexisflow-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--lexisflow-primary-foreground); }
+      .bg-muted { background-color: var(--lexisflow-muted); }
+      .text-muted { color: var(--lexisflow-muted); }
+      .border-muted { border-color: var(--lexisflow-muted); }
+      .ring-muted { --tw-ring-color: var(--lexisflow-muted); }
+      .bg-muted-foreground { background-color: var(--lexisflow-muted-foreground); }
+      .text-muted-foreground { color: var(--lexisflow-muted-foreground); }
+      .border-muted-foreground { border-color: var(--lexisflow-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--lexisflow-muted-foreground); }
+      .bg-border { background-color: var(--lexisflow-border); }
+      .text-border { color: var(--lexisflow-border); }
+      .border-border { border-color: var(--lexisflow-border); }
+      .ring-border { --tw-ring-color: var(--lexisflow-border); }
+      .bg-input { background-color: var(--lexisflow-input); }
+      .text-input { color: var(--lexisflow-input); }
+      .border-input { border-color: var(--lexisflow-input); }
+      .ring-input { --tw-ring-color: var(--lexisflow-input); }
+      .bg-ring { background-color: var(--lexisflow-ring); }
+      .text-ring { color: var(--lexisflow-ring); }
+      .border-ring { border-color: var(--lexisflow-ring); }
+      .ring-ring { --tw-ring-color: var(--lexisflow-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <a href="#main-content" class="skip-link">跳到主内容</a>
+
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a href="/" class="site-logo">lexisflow</a>
+            <nav class="site-nav" aria-label="主导航">
+                <a href="/" data-dom-id="nav-home" class="site-nav__link">Home</a>
+                <a href="/archive" class="site-nav__link">Archive</a>
+                <a href="/tags" data-dom-id="nav-tags" class="site-nav__link site-nav__link--active" aria-current="page">Tags</a>
+                <a href="/about" class="site-nav__link">About</a>
+                <a href="/rss.xml" class="site-nav__link">RSS</a>
+                <button type="button" class="theme-toggle" aria-label="切换暗色模式" data-dom-id="theme-toggle">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="theme-toggle__icon theme-toggle__icon--sun">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2"></path>
+                        <path d="M12 20v2"></path>
+                        <path d="m4.93 4.93 1.41 1.41"></path>
+                        <path d="m17.66 17.66 1.41 1.41"></path>
+                        <path d="M2 12h2"></path>
+                        <path d="M20 12h2"></path>
+                        <path d="m6.34 17.66-1.41 1.41"></path>
+                        <path d="m19.07 4.93-1.41 1.41"></path>
+                    </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="theme-toggle__icon theme-toggle__icon--moon">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <section class="page-head">
+            <div class="page-head__inner">
+                <h1 class="page-head__title">标签</h1>
+                <p class="page-head__subtitle">按主题浏览文章</p>
+            </div>
+        </section>
+
+        <section class="tag-cloud" aria-labelledby="tag-cloud-title">
+            <div class="tag-cloud__inner">
+                <h2 id="tag-cloud-title" class="section-title">全部标签</h2>
+                <p class="section-hint">字号越大，文章越多。点击标签查看相关文章。</p>
+                <ul class="tag-cloud__list">
+                    <li>
+                        <a href="#tag-go" data-dom-id="tag-link-1" class="tag-cloud__link tag-cloud__link--xl">
+                            <span class="tag-cloud__name">Go</span>
+                            <span class="tag-cloud__count">(12)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tag-frontend" data-dom-id="tag-link-2" class="tag-cloud__link tag-cloud__link--lg">
+                            <span class="tag-cloud__name">前端</span>
+                            <span class="tag-cloud__count">(9)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tag-distributed" data-dom-id="tag-link-3" class="tag-cloud__link tag-cloud__link--lg">
+                            <span class="tag-cloud__name">分布式</span>
+                            <span class="tag-cloud__count">(8)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tag-react" data-dom-id="tag-link-4" class="tag-cloud__link tag-cloud__link--lg">
+                            <span class="tag-cloud__name">React</span>
+                            <span class="tag-cloud__count">(7)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tag-engineering" data-dom-id="tag-link-5" class="tag-cloud__link tag-cloud__link--md">
+                            <span class="tag-cloud__name">工程实践</span>
+                            <span class="tag-cloud__count">(6)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tag-backend" data-dom-id="tag-link-6" class="tag-cloud__link tag-cloud__link--md">
+                            <span class="tag-cloud__name">后端</span>
+                            <span class="tag-cloud__count">(5)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tag-architecture" data-dom-id="tag-link-7" class="tag-cloud__link tag-cloud__link--md">
+                            <span class="tag-cloud__name">架构</span>
+                            <span class="tag-cloud__count">(5)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tag-database" data-dom-id="tag-link-8" class="tag-cloud__link tag-cloud__link--md">
+                            <span class="tag-cloud__name">数据库</span>
+                            <span class="tag-cloud__count">(4)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tag-docker" data-dom-id="tag-link-9" class="tag-cloud__link tag-cloud__link--sm">
+                            <span class="tag-cloud__name">Docker</span>
+                            <span class="tag-cloud__count">(3)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tag-k8s" data-dom-id="tag-link-10" class="tag-cloud__link tag-cloud__link--sm">
+                            <span class="tag-cloud__name">Kubernetes</span>
+                            <span class="tag-cloud__count">(3)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tag-git" data-dom-id="tag-link-11" class="tag-cloud__link tag-cloud__link--sm">
+                            <span class="tag-cloud__name">Git</span>
+                            <span class="tag-cloud__count">(3)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tag-perf" data-dom-id="tag-link-12" class="tag-cloud__link tag-cloud__link--sm">
+                            <span class="tag-cloud__name">性能优化</span>
+                            <span class="tag-cloud__count">(2)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tag-algorithm" data-dom-id="tag-link-13" class="tag-cloud__link tag-cloud__link--sm">
+                            <span class="tag-cloud__name">算法</span>
+                            <span class="tag-cloud__count">(2)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tag-testing" data-dom-id="tag-link-14" class="tag-cloud__link tag-cloud__link--sm">
+                            <span class="tag-cloud__name">测试</span>
+                            <span class="tag-cloud__count">(2)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tag-editor" data-dom-id="tag-link-15" class="tag-cloud__link tag-cloud__link--xs">
+                            <span class="tag-cloud__name">编辑器</span>
+                            <span class="tag-cloud__count">(1)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tag-vim" data-dom-id="tag-link-16" class="tag-cloud__link tag-cloud__link--xs">
+                            <span class="tag-cloud__name">Vim</span>
+                            <span class="tag-cloud__count">(1)</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="hot-tags" aria-labelledby="hot-tags-title">
+            <div class="hot-tags__inner">
+                <h2 id="hot-tags-title" class="section-title">热门标签</h2>
+                <p class="section-hint">每个标签下最近的 3 篇文章。</p>
+
+                <div class="hot-tags__grid">
+                    <article class="tag-block" id="tag-go">
+                        <header class="tag-block__head">
+                            <h3 class="tag-block__name">
+                                <a href="#" data-dom-id="tag-link-1">Go</a>
+                            </h3>
+                            <span class="tag-block__count">12 篇文章</span>
+                        </header>
+                        <ul class="tag-block__list">
+                            <li class="tag-post">
+                                <h4 class="tag-post__title">
+                                    <a href="#">用 Go 实现一个分布式锁</a>
+                                </h4>
+                                <p class="tag-post__excerpt">从单机 sync.Mutex 到分布式锁的演进，etcd、Redis、Zookeeper 的选型权衡，以及 lease + fencing token 防止脑裂的工程实践。</p>
+                                <time class="tag-post__date" datetime="2026-07-20">2026-07-20</time>
+                            </li>
+                            <li class="tag-post">
+                                <h4 class="tag-post__title">
+                                    <a href="#">从 Viper 到自研配置中心</a>
+                                </h4>
+                                <p class="tag-post__excerpt">Go 项目配置管理的演进路径，放弃 Viper 的理由，以及用 200 行代码实现配置热更新与多环境隔离的方案。</p>
+                                <time class="tag-post__date" datetime="2026-07-08">2026-07-08</time>
+                            </li>
+                            <li class="tag-post">
+                                <h4 class="tag-post__title">
+                                    <a href="#">Go 1.22 的 range over int 与循环变量捕获</a>
+                                </h4>
+                                <p class="tag-post__excerpt">Go 1.22 终于修复了循环变量共享问题，本文梳理 range over int 新语义，以及它如何消除一类常见的闭包陷阱。</p>
+                                <time class="tag-post__date" datetime="2026-06-28">2026-06-28</time>
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="tag-block" id="tag-frontend">
+                        <header class="tag-block__head">
+                            <h3 class="tag-block__name">
+                                <a href="#" data-dom-id="tag-link-2">前端</a>
+                            </h3>
+                            <span class="tag-block__count">9 篇文章</span>
+                        </header>
+                        <ul class="tag-block__list">
+                            <li class="tag-post">
+                                <h4 class="tag-post__title">
+                                    <a href="#">React 19 的新特性解析</a>
+                                </h4>
+                                <p class="tag-post__excerpt">Actions API、useOptimistic、use() hook 与 Server Components 稳定化，它们如何改变前端数据流模式与表单处理范式。</p>
+                                <time class="tag-post__date" datetime="2026-07-15">2026-07-15</time>
+                            </li>
+                            <li class="tag-post">
+                                <h4 class="tag-post__title">
+                                    <a href="#">CSS 容器查询实战</a>
+                                </h4>
+                                <p class="tag-post__excerpt">@container 查询让组件真正实现基于父容器尺寸的响应式，告别媒体查询的视口耦合，本文给出迁移与回退方案。</p>
+                                <time class="tag-post__date" datetime="2026-06-20">2026-06-20</time>
+                            </li>
+                            <li class="tag-post">
+                                <h4 class="tag-post__title">
+                                    <a href="#">Vite 5 构建性能优化笔记</a>
+                                </h4>
+                                <p class="tag-post__excerpt">从依赖预构建、按需编译到 Rolldown 集成，记录一次大型项目冷启动从 18s 降到 3s 的优化过程。</p>
+                                <time class="tag-post__date" datetime="2026-05-30">2026-05-30</time>
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="tag-block" id="tag-distributed">
+                        <header class="tag-block__head">
+                            <h3 class="tag-block__name">
+                                <a href="#" data-dom-id="tag-link-3">分布式</a>
+                            </h3>
+                            <span class="tag-block__count">8 篇文章</span>
+                        </header>
+                        <ul class="tag-block__list">
+                            <li class="tag-post">
+                                <h4 class="tag-post__title">
+                                    <a href="#">用 Go 实现一个分布式锁</a>
+                                </h4>
+                                <p class="tag-post__excerpt">从单机 sync.Mutex 到分布式锁的演进，etcd、Redis、Zookeeper 的选型权衡，以及 lease + fencing token 防止脑裂的工程实践。</p>
+                                <time class="tag-post__date" datetime="2026-07-20">2026-07-20</time>
+                            </li>
+                            <li class="tag-post">
+                                <h4 class="tag-post__title">
+                                    <a href="#">Raft 共识算法图解</a>
+                                </h4>
+                                <p class="tag-post__excerpt">用一组时序图拆解 Raft 的领导者选举、日志复制与安全性约束，理解它为何比 Paxos 更易实现与教学。</p>
+                                <time class="tag-post__date" datetime="2026-06-15">2026-06-15</time>
+                            </li>
+                            <li class="tag-post">
+                                <h4 class="tag-post__title">
+                                    <a href="#">一致性哈希与虚拟节点</a>
+                                </h4>
+                                <p class="tag-post__excerpt">为什么裸一致性哈希会有数据倾斜，虚拟节点如何缓解，以及在 Go 中实现一个可用的环形哈希分片器。</p>
+                                <time class="tag-post__date" datetime="2026-05-18">2026-05-18</time>
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="tag-block" id="tag-engineering">
+                        <header class="tag-block__head">
+                            <h3 class="tag-block__name">
+                                <a href="#" data-dom-id="tag-link-5">工程实践</a>
+                            </h3>
+                            <span class="tag-block__count">6 篇文章</span>
+                        </header>
+                        <ul class="tag-block__list">
+                            <li class="tag-post">
+                                <h4 class="tag-post__title">
+                                    <a href="#">从 Viper 到自研配置中心</a>
+                                </h4>
+                                <p class="tag-post__excerpt">Go 项目配置管理的演进路径，放弃 Viper 的理由，以及用 200 行代码实现配置热更新与多环境隔离的方案。</p>
+                                <time class="tag-post__date" datetime="2026-07-08">2026-07-08</time>
+                            </li>
+                            <li class="tag-post">
+                                <h4 class="tag-post__title">
+                                    <a href="#">Git 语义化提交与 conventional commits</a>
+                                </h4>
+                                <p class="tag-post__excerpt">约定式提交如何让 changelog 自动化、语义版本可推导，以及在团队中落地 commitlint + husky 的实操步骤。</p>
+                                <time class="tag-post__date" datetime="2026-06-10">2026-06-10</time>
+                            </li>
+                            <li class="tag-post">
+                                <h4 class="tag-post__title">
+                                    <a href="#">单体仓库 vs 多仓库的工程权衡</a>
+                                </h4>
+                                <p class="tag-post__excerpt">monorepo 不是银弹，本文对比 Bazel、Nx、Turborepo 在中小团队的适用边界，给出选型决策树。</p>
+                                <time class="tag-post__date" datetime="2026-05-22">2026-05-22</time>
+                            </li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <p class="site-footer__copy">© 2026 losita.</p>
+            <nav class="site-footer__social" aria-label="社交链接">
+                <a href="https://github.com" class="site-footer__link" rel="noopener noreferrer" target="_blank">GitHub</a>
+                <a href="https://twitter.com" class="site-footer__link" rel="noopener noreferrer" target="_blank">Twitter</a>
+                <a href="mailto:hi@lexisflow.dev" class="site-footer__link">Email</a>
+            </nav>
+        </div>
+    </footer>
+
+    <style>
+        /* ===== Base ===== */
+        body,
+        .font-sans {
+            font-family: var(--font-sans);
+        }
+
+        /* ===== Skip Link ===== */
+        .skip-link {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            z-index: 100;
+            padding: var(--space-2) var(--space-4);
+            background: var(--color-bg);
+            color: var(--color-text);
+            font-size: var(--text-sm);
+            text-decoration: none;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+        }
+        .skip-link:focus {
+            left: var(--space-4);
+            top: var(--space-4);
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+        }
+
+        /* ===== Sticky Header ===== */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--color-border);
+        }
+        .dark .site-header,
+        [data-theme='dark'] .site-header {
+            background: rgba(10, 10, 10, 0.8);
+        }
+        .site-header__inner {
+            max-width: var(--container-full);
+            margin: 0 auto;
+            padding: 0 var(--space-8);
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .site-logo {
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: var(--text-lg);
+            color: var(--color-text);
+            text-decoration: none;
+        }
+        .site-nav {
+            display: flex;
+            align-items: center;
+            gap: var(--space-6);
+        }
+        .site-nav__link {
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            transition: color var(--transition-duration) var(--transition-easing);
+        }
+        .site-nav__link:hover {
+            color: var(--color-text);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .site-nav__link:active {
+            color: var(--color-brand);
+        }
+        .site-nav__link--active {
+            color: var(--color-text);
+        }
+        .site-nav__link:focus-visible {
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+        }
+        .theme-toggle {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: var(--color-text-secondary);
+            transition: background-color var(--transition-duration) var(--transition-easing);
+        }
+        .theme-toggle:hover {
+            background: var(--color-bg-muted);
+        }
+        .theme-toggle:focus-visible {
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+        }
+        .theme-toggle svg {
+            width: 18px;
+            height: 18px;
+        }
+        .theme-toggle__icon--moon { display: none; }
+        .dark .theme-toggle__icon--sun,
+        [data-theme='dark'] .theme-toggle__icon--sun { display: none; }
+        .dark .theme-toggle__icon--moon,
+        [data-theme='dark'] .theme-toggle__icon--moon { display: inline-flex; }
+
+        /* ===== Page Head ===== */
+        .page-head {
+            max-width: var(--container-wide);
+            margin: 0 auto;
+            padding: var(--space-24) var(--space-8) var(--space-12);
+        }
+        .page-head__inner {
+            width: 100%;
+        }
+        .page-head__title {
+            font-size: clamp(36px, 6vw, 56px);
+            font-weight: 700;
+            color: var(--color-text);
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            margin: 0;
+        }
+        .page-head__subtitle {
+            font-size: var(--text-lg);
+            color: var(--color-text-secondary);
+            margin-top: var(--space-4);
+            line-height: 1.5;
+        }
+
+        /* ===== Section Title ===== */
+        .section-title {
+            font-size: var(--text-2xl);
+            font-weight: 600;
+            color: var(--color-text);
+            margin: 0;
+            line-height: 1.3;
+        }
+        .section-hint {
+            font-size: var(--text-sm);
+            color: var(--color-text-muted);
+            margin-top: var(--space-2);
+            margin-bottom: var(--space-8);
+            line-height: 1.5;
+        }
+
+        /* ===== Tag Cloud ===== */
+        .tag-cloud {
+            max-width: var(--container-wide);
+            margin: 0 auto;
+            padding: 0 var(--space-8) var(--space-16);
+        }
+        .tag-cloud__inner {
+            max-width: var(--container-wide);
+            margin: 0 auto;
+            padding: var(--space-8);
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+        }
+        .tag-cloud__list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-3) var(--space-4);
+            align-items: baseline;
+        }
+        .tag-cloud__link {
+            display: inline-flex;
+            align-items: baseline;
+            gap: var(--space-1);
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            line-height: 1.4;
+            padding: var(--space-1) var(--space-2);
+            border-radius: var(--radius-sm);
+            transition: color var(--transition-duration) var(--transition-easing),
+                        background-color var(--transition-duration) var(--transition-easing);
+        }
+        .tag-cloud__link:hover {
+            color: var(--color-text);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            background: var(--color-bg-muted);
+        }
+        .tag-cloud__link:active {
+            color: var(--color-brand);
+        }
+        .tag-cloud__link:focus-visible {
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+        }
+        .tag-cloud__count {
+            font-size: 0.75em;
+            color: var(--color-text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+        .tag-cloud__link--xl { font-size: var(--text-3xl); font-weight: 600; }
+        .tag-cloud__link--lg { font-size: var(--text-xl); font-weight: 500; }
+        .tag-cloud__link--md { font-size: var(--text-lg); }
+        .tag-cloud__link--sm { font-size: var(--text-base); }
+        .tag-cloud__link--xs { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+        /* ===== Hot Tags ===== */
+        .hot-tags {
+            max-width: var(--container-wide);
+            margin: 0 auto;
+            padding: 0 var(--space-8) var(--space-24);
+        }
+        .hot-tags__inner {
+            max-width: var(--container-wide);
+            margin: 0 auto;
+        }
+        .hot-tags__grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-8);
+        }
+        .tag-block {
+            padding: var(--space-6);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            background: var(--color-bg);
+        }
+        .tag-block__head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: var(--space-4);
+            padding-bottom: var(--space-4);
+            border-bottom: 1px solid var(--color-border);
+            margin-bottom: var(--space-4);
+        }
+        .tag-block__name {
+            font-size: var(--text-xl);
+            font-weight: 600;
+            margin: 0;
+            line-height: 1.3;
+        }
+        .tag-block__name a {
+            color: var(--color-text);
+            text-decoration: none;
+            transition: color var(--transition-duration) var(--transition-easing);
+        }
+        .tag-block__name a:hover {
+            color: var(--color-link-hover);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .tag-block__name a:active {
+            color: var(--color-brand);
+        }
+        .tag-block__name a:focus-visible {
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+        }
+        .tag-block__count {
+            font-size: var(--text-xs);
+            color: var(--color-text-muted);
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        .tag-block__list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-6);
+        }
+        .tag-post__title {
+            font-size: var(--text-base);
+            font-weight: 600;
+            margin: 0;
+            line-height: 1.4;
+        }
+        .tag-post__title a {
+            color: var(--color-text);
+            text-decoration: none;
+            transition: color var(--transition-duration) var(--transition-easing);
+        }
+        .tag-post__title a:hover {
+            color: var(--color-link-hover);
+        }
+        .tag-post__title a:active {
+            color: var(--color-brand);
+        }
+        .tag-post__title a:focus-visible {
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+        }
+        .tag-post__excerpt {
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+            margin-top: var(--space-2);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .tag-post__date {
+            display: block;
+            margin-top: var(--space-2);
+            font-size: var(--text-xs);
+            color: var(--color-text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ===== Footer ===== */
+        .site-footer {
+            border-top: 1px solid var(--color-border);
+            padding: var(--space-12) 0;
+            margin-top: var(--space-24);
+            font-size: var(--text-sm);
+            color: var(--color-text-muted);
+        }
+        .site-footer__inner {
+            max-width: var(--container-wide);
+            margin: 0 auto;
+            padding: 0 var(--space-8);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .site-footer__copy {
+            margin: 0;
+        }
+        .site-footer__social {
+            display: flex;
+            gap: var(--space-4);
+        }
+        .site-footer__link {
+            font-size: var(--text-sm);
+            color: var(--color-text-muted);
+            text-decoration: none;
+            transition: color var(--transition-duration) var(--transition-easing);
+        }
+        .site-footer__link:hover {
+            color: var(--color-text);
+        }
+        .site-footer__link:focus-visible {
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+        }
+
+        /* ===== Global focus-visible fallback ===== */
+        a:focus-visible {
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .hot-tags__grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .tag-cloud__link--xl { font-size: var(--text-2xl); }
+            .tag-cloud__link--lg { font-size: var(--text-lg); }
+            .page-head {
+                padding: var(--space-16) var(--space-4) var(--space-8);
+            }
+            .tag-cloud,
+            .hot-tags {
+                padding-left: var(--space-4);
+                padding-right: var(--space-4);
+            }
+            .tag-cloud__inner {
+                padding: var(--space-4);
+            }
+            .site-footer__inner {
+                flex-direction: column;
+                gap: var(--space-4);
+                padding: 0 var(--space-4);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+    </style>
+    <script>
+        lucide.createIcons();
+        (function () {
+            var toggle = document.querySelector('[data-dom-id="theme-toggle"]');
+            if (!toggle) return;
+            var root = document.documentElement;
+            var stored = null;
+            try { stored = localStorage.getItem('theme'); } catch (e) {}
+            var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (stored === 'dark' || (!stored && prefersDark)) {
+                root.classList.add('dark');
+            }
+            toggle.addEventListener('click', function () {
+                root.classList.toggle('dark');
+                try { localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light'); } catch (e) {}
+            });
+        })();
+    </script>
+</body>
+</html>

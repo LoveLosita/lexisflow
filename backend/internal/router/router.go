@@ -27,6 +27,11 @@ type RouteDeps struct {
 	Post   *controller.PostController
 	Auth   *controller.AuthController
 	Signer *auth.Signer
+	Tag    *controller.TagController
+	Media  *controller.MediaController
+	Site   *controller.SiteController
+	Stats  *controller.StatsController
+	Search *controller.SearchController
 }
 
 // NewEngine 根据环境创建 gin engine 并应用默认中间件。
@@ -52,23 +57,61 @@ func NewEngine(cfg *config.Config, logger *zap.Logger, middlewares ...gin.Handle
 //
 // public 组：无需认证即可访问（登录、公开文章、健康检查）。
 // admin 组：需携带有效 JWT，由 auth.RequireAuth 中间件校验。
+//
+// 路由冲突说明：
+//   - /api/posts/:slug 与 /api/posts/:slug/related 是父子关系（related 是 :slug 的静态子路径），
+//     gin radix tree 支持，不会冲突；
+//   - /api/search 与 /api/search/popular 同理（popular 是 search 的静态子路径）。
+//   - /api/archive 独立挂在 /api 下，避免与 /api/posts/:slug 同级 wildcard 冲突。
 func RegisterRoutes(engine *gin.Engine, deps RouteDeps) {
 	api := engine.Group("/api")
 
 	// public 路由
 	api.POST("/auth/login", deps.Auth.Login)
+	api.GET("/health", deps.Health.Health)
+
+	// 文章相关公开路由
 	api.GET("/posts", deps.Post.ListPublished)
 	api.GET("/posts/:slug", deps.Post.GetBySlug)
-	api.GET("/health", deps.Health.Health)
+	api.GET("/posts/:slug/related", deps.Post.Related)
+	api.GET("/archive", deps.Post.Archive)
+
+	// 搜索
+	api.GET("/search", deps.Search.Search)
+	api.GET("/search/popular", deps.Search.PopularTerms)
+
+	// 标签
+	api.GET("/tags", deps.Tag.ListCloud)
+	api.GET("/tags/:slug", deps.Tag.GetBySlug)
+	api.GET("/tags/:slug/posts", deps.Tag.ListPostsByTagSlug)
+
+	// 站点信息与友链
+	api.GET("/site/about", deps.Site.GetAbout)
+	api.GET("/links", deps.Site.ListLinks)
+
+	// 媒体文件（公开读，文件流返回）
+	api.GET("/media/:id", deps.Media.PublicGetByID)
 
 	// admin 路由（JWT 认证）
 	admin := api.Group("/admin")
 	admin.Use(auth.RequireAuth(deps.Signer))
 	{
+		// 文章管理
 		admin.GET("/posts", deps.Post.AdminList)
 		admin.GET("/posts/:id", deps.Post.AdminGetByID)
 		admin.POST("/posts", deps.Post.Create)
 		admin.PUT("/posts/:id", deps.Post.Update)
 		admin.DELETE("/posts/:id", deps.Post.Delete)
+
+		// 标签管理（编辑器自动补全，不分页）
+		admin.GET("/tags", deps.Tag.AdminListAll)
+
+		// 媒体管理
+		admin.GET("/media", deps.Media.AdminList)
+		admin.POST("/media", deps.Media.AdminUpload)
+		admin.DELETE("/media/:id", deps.Media.AdminDelete)
+
+		// 仪表盘统计
+		admin.GET("/stats/overview", deps.Stats.Overview)
 	}
 }

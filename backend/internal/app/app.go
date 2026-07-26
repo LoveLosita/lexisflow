@@ -22,6 +22,7 @@ import (
 	"github.com/LoveLosita/lexisflow/internal/config"
 	"github.com/LoveLosita/lexisflow/internal/controller"
 	"github.com/LoveLosita/lexisflow/internal/database"
+	"github.com/LoveLosita/lexisflow/internal/model"
 	"github.com/LoveLosita/lexisflow/internal/repository"
 	"github.com/LoveLosita/lexisflow/internal/server"
 	"github.com/LoveLosita/lexisflow/internal/service"
@@ -51,6 +52,10 @@ func Run() error {
 			// Repository 层（构造函数返回接口，fx 按接口类型注册）
 			repository.NewPostRepository,
 			repository.NewUserRepository,
+			repository.NewTagRepository,
+			repository.NewSiteInfoRepository,
+			repository.NewMediaRepository,
+			repository.NewLinkRepository,
 
 			// Service 层依赖（无状态组件）
 			service.NewMarkdownRenderer,
@@ -63,6 +68,10 @@ func Run() error {
 				}
 				return service.NewRedisCache(client, ttl), nil
 			},
+			// cacheLoader：cache-aside + singleflight 通用回源组件
+			// 供 TagService / SearchService 注入；PostService / SiteInfoService / LinkService
+			// 内部也复用 NewCacheLoader，但它们在构造函数内自建 loader（与既有实现保持一致）。
+			service.NewCacheLoader,
 			// Signer：从 cfg.JWT 构造 *auth.Signer
 			// 必须在装配层包装——NewSigner 需要 secret/ttl 字符串，而非整个 *config.Config
 			func(cfg *config.Config) (*auth.Signer, error) {
@@ -78,11 +87,22 @@ func Run() error {
 			service.NewPostService,
 			service.NewAuthService,
 			service.NewHealthService,
+			service.NewTagService,
+			service.NewMediaService,
+			service.NewSiteInfoService,
+			service.NewLinkService,
+			service.NewStatsService,
+			service.NewSearchService,
 
 			// Controller 层
 			controller.NewPostController,
 			controller.NewAuthController,
 			controller.NewHealthController,
+			controller.NewTagController,
+			controller.NewMediaController,
+			controller.NewSiteController,
+			controller.NewStatsController,
+			controller.NewSearchController,
 
 			// HTTP Server
 			server.New,
@@ -92,12 +112,19 @@ func Run() error {
 		}),
 		// 触发 *http.Server 的构造（fx 仅在依赖被使用时才会创建）
 		fx.Invoke(func(*http.Server) {}),
-		// 启动时初始化管理员账户（users 表为空时从配置创建）
+	// 启动时初始化管理员账户（users 表为空时从配置创建）
 		// 同步执行：失败只记日志，不阻塞服务启动
 		fx.Invoke(func(authSvc service.AuthService, logger *zap.Logger) {
 			if err := authSvc.InitAdminIfNeeded(context.Background()); err != nil {
 				logger.Error("init admin failed", zap.Error(err))
 			}
+		}),
+		// 注入 GORM 钩子用的 CacheInvalidator（DB 变更自动失效缓存）
+		// 必须在 fx 装配阶段执行：fx 此时会构造好 service.Cache（redisCache），
+		// 这里包装为 model.CacheInvalidator 注入到 model 包的全局变量。
+		// 之后 Post/Tag/SiteInfo/Link 的 After* 钩子会自动调用此 invalidator。
+		fx.Invoke(func(cache service.Cache) {
+			model.SetCacheInvalidator(service.NewCacheInvalidator(cache))
 		}),
 	)
 

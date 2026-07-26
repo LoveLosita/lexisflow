@@ -7,7 +7,7 @@ app:
   environment: dev  # dev | production
 
 http:
-  port: 8080
+  port: 8081  # 与 .env.example / config.go 默认值对齐（避免与 focus 项目 8080 冲突）
   shutdown_timeout: 10  # 秒
 
 mysql:
@@ -31,9 +31,10 @@ jwt:
   ttl: "24h"
 
 # Redis 缓存配置
-# ttl 用时长字符串（time.ParseDuration 解析），默认 1h
+# ttl 用时长字符串（time.ParseDuration 解析），默认 168h（7 天）
+# 主策略为事件驱动失效（写时 Del），TTL 仅作兜底防止数据漂移
 cache:
-  ttl: "1h"
+  ttl: "168h"
 
 # 管理员账户初始化配置
 # 仅在 users 表为空时生效（首次启动初始化）
@@ -41,3 +42,9 @@ cache:
 admin:
   username: "admin"
   password: ""
+
+# 媒体文件存储配置
+# upload_path 为文件落盘根目录，相对 backend 工作目录
+# 媒体走 HTTP 缓存（Cache-Control: public, max-age=31536000），不走 Redis
+media:
+  upload_path: "./uploads"

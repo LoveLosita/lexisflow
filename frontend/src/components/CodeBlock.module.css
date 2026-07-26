@@ -1,0 +1,124 @@
+/* CodeBlock — spec §4.2 浅灰背景 / 6px 圆角 / 隐藏行号 / 复制按钮 / 语言标签 */
+
+.wrapper {
+  position: relative;
+  margin: var(--space-6) 0;
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.wrapper:hover .copyBtn {
+  opacity: 1;
+}
+
+.langLabel {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  pointer-events: none;
+  user-select: none;
+}
+
+.copyBtn {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  transition:
+    opacity var(--transition-duration) var(--transition-easing),
+    color var(--transition-duration) var(--transition-easing);
+}
+
+.copyBtn:hover {
+  color: var(--color-text);
+}
+
+.pre {
+  margin: 0;
+  padding: var(--space-8) var(--space-4) var(--space-4);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-code-text);
+}
+
+/* 细窄横向滚动条 */
+.pre::-webkit-scrollbar {
+  height: 6px;
+}
+
+.pre::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--radius-full);
+}
+
+.pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Prism token 颜色 — spec §2.1 / §2.2 --color-code-* */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: var(--color-code-comment);
+}
+
+.token.keyword,
+.token.boolean,
+.token.tag,
+.token.constant,
+.token.symbol,
+.token.deleted {
+  color: var(--color-code-keyword);
+}
+
+.token.string,
+.token.attr-value,
+.token.char,
+.token.inserted,
+.token.selector {
+  color: var(--color-code-string);
+}
+
+.token.function,
+.token.class-name {
+  color: var(--color-code-function);
+}
+
+.token.number {
+  color: var(--color-code-number);
+}
+
+.token.punctuation,
+.token.operator,
+.token.entity,
+.token.url,
+.token.property,
+.token.attr-name,
+.token.builtin,
+.token.variable {
+  color: var(--color-code-text);
+}
+
+.token.important,
+.token.bold {
+  font-weight: 600;
+}
+
+.token.italic {
+  font-style: italic;
+}

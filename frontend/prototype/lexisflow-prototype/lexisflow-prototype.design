@@ -1,0 +1,482 @@
+{
+  "data": [
+    {
+      "id": "page-post-detail-enhanced",
+      "title": "文章详情 — 用 Go 实现一个分布式锁（增强版）",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1785128199000,
+      "supersedesPageId": "page-post-detail",
+      "canvasData": {
+        "x": 1188,
+        "y": -300,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/post-detail-enhanced.html",
+        "interactions": [
+          {
+            "domId": "breadcrumb-blog",
+            "targetPageId": "page-home-with-sidebar",
+            "hideEdge": true,
+            "transitionLabel": "返回列表"
+          },
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-home-with-sidebar",
+            "hideEdge": true,
+            "transitionLabel": "返回首页"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-archive",
+      "title": "归档 — 时间线",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1785130800000,
+      "canvasData": {
+        "x": -48,
+        "y": 1020,
+        "group": 1
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/archive.html",
+        "interactions": [
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-home-with-sidebar",
+            "hideEdge": true,
+            "transitionLabel": "返回首页"
+          },
+          {
+            "domId": "archive-link-1",
+            "targetPageId": "page-post-detail-enhanced",
+            "hideEdge": true,
+            "transitionLabel": "阅读文章"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-tags",
+      "title": "标签 — 主题聚合",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1785130800000,
+      "canvasData": {
+        "x": 528,
+        "y": 1032,
+        "group": 1
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/tags.html",
+        "interactions": [
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-home-with-sidebar",
+            "hideEdge": true,
+            "transitionLabel": "返回首页"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-search",
+      "title": "搜索 — 结果列表",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1785130800000,
+      "canvasData": {
+        "x": 576,
+        "y": 480,
+        "group": 1
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/search.html",
+        "interactions": [
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-home-with-sidebar",
+            "hideEdge": true,
+            "transitionLabel": "返回首页"
+          },
+          {
+            "domId": "search-result-1",
+            "targetPageId": "page-post-detail-enhanced",
+            "hideEdge": true,
+            "transitionLabel": "阅读文章"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-about",
+      "title": "关于 — 博主介绍",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1785130800000,
+      "canvasData": {
+        "x": 1044,
+        "y": 804,
+        "group": 1
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/about.html",
+        "interactions": [
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-home-with-sidebar",
+            "hideEdge": true,
+            "transitionLabel": "返回首页"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-404",
+      "title": "404 — 页面未找到",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1785130800000,
+      "canvasData": {
+        "x": 1584,
+        "y": 936,
+        "group": 1
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/404.html",
+        "interactions": [
+          {
+            "domId": "back-home",
+            "targetPageId": "page-home-with-sidebar",
+            "transitionLabel": "返回首页"
+          },
+          {
+            "domId": "go-search",
+            "targetPageId": "page-search",
+            "hideEdge": true,
+            "transitionLabel": "搜索文章"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-login",
+      "title": "登录 — 管理后台入口",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1785130800000,
+      "canvasData": {
+        "x": 24,
+        "y": 1692,
+        "group": 2
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/login.html",
+        "interactions": [
+          {
+            "domId": "back-home",
+            "targetPageId": "page-home-with-sidebar",
+            "hideEdge": true,
+            "transitionLabel": "返回首页"
+          },
+          {
+            "domId": "login-submit",
+            "targetPageId": "page-admin-dashboard",
+            "transitionLabel": "登录"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-admin-dashboard",
+      "title": "后台 — 仪表盘",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1785130800000,
+      "canvasData": {
+        "x": 576,
+        "y": 1740,
+        "group": 2
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/admin-dashboard.html",
+        "interactions": [
+          {
+            "domId": "admin-nav-posts",
+            "targetPageId": "page-admin-posts",
+            "transitionLabel": "文章管理"
+          },
+          {
+            "domId": "admin-new-post",
+            "targetPageId": "page-admin-posts",
+            "hideEdge": true,
+            "transitionLabel": "写新文章"
+          },
+          {
+            "domId": "admin-logout",
+            "targetPageId": "page-login",
+            "hideEdge": true,
+            "transitionLabel": "退出登录"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-admin-posts",
+      "title": "后台 — 文章管理（列表+编辑器）",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1785130800000,
+      "canvasData": {
+        "x": 1092,
+        "y": 1428,
+        "group": 2
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/admin-posts.html",
+        "interactions": [
+          {
+            "domId": "admin-nav-dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "transitionLabel": "仪表盘"
+          },
+          {
+            "domId": "admin-logout",
+            "targetPageId": "page-login",
+            "hideEdge": true,
+            "transitionLabel": "退出登录"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-admin-editor",
+      "title": "后台 — 文章编辑器",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1785134400000,
+      "canvasData": {
+        "x": 1600,
+        "y": 1740,
+        "group": 2
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/admin-editor.html",
+        "interactions": [
+          {
+            "domId": "editor-insert-media",
+            "targetPageId": "page-admin-media",
+            "transitionLabel": "插入媒体"
+          },
+          {
+            "domId": "editor-goto-media",
+            "targetPageId": "page-admin-media",
+            "hideEdge": true,
+            "transitionLabel": "查看媒体库"
+          },
+          {
+            "domId": "admin-nav-posts",
+            "targetPageId": "page-admin-posts",
+            "hideEdge": true,
+            "transitionLabel": "文章管理"
+          },
+          {
+            "domId": "admin-nav-dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "仪表盘"
+          },
+          {
+            "domId": "admin-nav-media",
+            "targetPageId": "page-admin-media",
+            "hideEdge": true,
+            "transitionLabel": "媒体库"
+          },
+          {
+            "domId": "admin-logout",
+            "targetPageId": "page-login",
+            "hideEdge": true,
+            "transitionLabel": "退出登录"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-admin-media",
+      "title": "后台 — 媒体库",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1785134400000,
+      "canvasData": {
+        "x": 1092,
+        "y": 2100,
+        "group": 2
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/admin-media.html",
+        "interactions": [
+          {
+            "domId": "media-insert-editor",
+            "targetPageId": "page-admin-editor",
+            "transitionLabel": "插入到编辑器"
+          },
+          {
+            "domId": "admin-nav-posts",
+            "targetPageId": "page-admin-posts",
+            "hideEdge": true,
+            "transitionLabel": "文章管理"
+          },
+          {
+            "domId": "admin-nav-dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "仪表盘"
+          },
+          {
+            "domId": "admin-logout",
+            "targetPageId": "page-login",
+            "hideEdge": true,
+            "transitionLabel": "退出登录"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-tag-detail",
+      "title": "标签详情 — Go",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1785134400000,
+      "canvasData": {
+        "x": 96,
+        "y": 2148,
+        "group": 1
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/tag-detail.html",
+        "interactions": [
+          {
+            "domId": "back-to-tags",
+            "targetPageId": "page-tags",
+            "transitionLabel": "返回全部标签"
+          },
+          {
+            "domId": "nav-tags",
+            "targetPageId": "page-tags",
+            "hideEdge": true,
+            "transitionLabel": "标签聚合"
+          },
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-home-with-sidebar",
+            "hideEdge": true,
+            "transitionLabel": "返回首页"
+          }
+        ]
+      }
+    },
+    {
+      "id": "image-001",
+      "title": "媒体 — Go 分布式锁",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785134400000,
+      "canvasData": {
+        "x": 564,
+        "y": 2424
+      },
+      "devMetadata": {
+        "imageSrc": "assets/media-go-distributed.jpg"
+      }
+    },
+    {
+      "id": "image-002",
+      "title": "媒体 — K8s Operator",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785134400000,
+      "canvasData": {
+        "x": 1584,
+        "y": 2292
+      },
+      "devMetadata": {
+        "imageSrc": "assets/media-k8s-operator.jpg"
+      }
+    },
+    {
+      "id": "image-003",
+      "title": "媒体 — React 19",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785134400000,
+      "canvasData": {
+        "x": 1068,
+        "y": 2712
+      },
+      "devMetadata": {
+        "imageSrc": "assets/media-react-19.jpg"
+      }
+    },
+    {
+      "id": "image-004",
+      "title": "媒体 — Viper 配置",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785134400000,
+      "canvasData": {
+        "x": 2076,
+        "y": 2472
+      },
+      "devMetadata": {
+        "imageSrc": "assets/media-viper-config.jpg"
+      }
+    },
+    {
+      "id": "page-home-with-sidebar",
+      "title": "首页 — 双栏侧边栏版",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1785158400000,
+      "canvasData": {
+        "x": 48,
+        "y": -120,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/home-with-sidebar.html",
+        "interactions": [
+          {
+            "domId": "post-link-1",
+            "targetPageId": "page-post-detail-enhanced",
+            "transitionLabel": "阅读文章"
+          },
+          {
+            "domId": "post-link-2",
+            "targetPageId": "page-post-detail-enhanced",
+            "hideEdge": true,
+            "transitionLabel": "阅读文章"
+          },
+          {
+            "domId": "post-link-3",
+            "targetPageId": "page-post-detail-enhanced",
+            "hideEdge": true,
+            "transitionLabel": "阅读文章"
+          },
+          {
+            "domId": "sidebar-tags",
+            "targetPageId": "page-tags",
+            "transitionLabel": "查看全部标签"
+          }
+        ]
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": false,
+    "deviceType": "desktop",
+    "projectName": "lexisflow 博客原型"
+  }
+}

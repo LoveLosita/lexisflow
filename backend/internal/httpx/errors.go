@@ -75,6 +75,12 @@ func NewInternal(msg string) *AppError {
 	return &AppError{Code: "INTERNAL_ERROR", Message: msg, HTTPStatus: 500}
 }
 
+// NewRequestEntityTooLarge 构造 413 错误。
+// 用于媒体上传文件过大（spec 第 19 接口：413 + FILE_TOO_LARGE）。
+func NewRequestEntityTooLarge(code, msg string) *AppError {
+	return &AppError{Code: code, Message: msg, HTTPStatus: 413}
+}
+
 // 预定义错误变量。controller / middleware 直接复用，避免重复构造。
 var (
 	ErrUnauthorized       = NewUnauthorized("UNAUTHORIZED", "authentication required")
@@ -83,6 +89,10 @@ var (
 	ErrInvalidCredentials = NewUnauthorized("INVALID_CREDENTIALS", "invalid username or password")
 	ErrInvalidRequest     = NewBadRequest("INVALID_REQUEST", "invalid request")
 	ErrInternal           = NewInternal("internal error")
+	// ErrFileTooLarge 媒体上传文件超过大小限制（spec 第 19 接口）。
+	ErrFileTooLarge = NewRequestEntityTooLarge("FILE_TOO_LARGE", "file too large")
+	// ErrInvalidFileType 媒体上传文件类型不在白名单（spec 第 19 接口）。
+	ErrInvalidFileType = NewBadRequest("INVALID_FILE_TYPE", "invalid file type")
 )
 
 // WrapServiceError 把 service 层返回的错误转换为 AppError。
@@ -91,6 +101,8 @@ var (
 //   - errors.Is(err, service.ErrNotFound)  → 404 + NOT_FOUND
 //   - errors.Is(err, service.ErrConflict)  → 409 + CONFLICT
 //   - errors.Is(err, service.ErrInvalidInput) → 400 + INVALID_INPUT
+//   - errors.Is(err, service.ErrFileTooLarge) → 413 + FILE_TOO_LARGE
+//   - errors.Is(err, service.ErrInvalidFileType) → 400 + INVALID_FILE_TYPE
 //   - 其他 → ErrInternal（500 + INTERNAL_ERROR）
 //
 // 已是 *AppError 的错误原样返回（避免双重包装）。
@@ -110,6 +122,10 @@ func WrapServiceError(err error) *AppError {
 		return NewConflict("CONFLICT", err.Error()).WithWrap(err)
 	case errors.Is(err, service.ErrInvalidInput):
 		return NewBadRequest("INVALID_INPUT", err.Error()).WithWrap(err)
+	case errors.Is(err, service.ErrFileTooLarge):
+		return ErrFileTooLarge.WithWrap(err)
+	case errors.Is(err, service.ErrInvalidFileType):
+		return ErrInvalidFileType.WithWrap(err)
 	default:
 		return ErrInternal.WithWrap(err)
 	}

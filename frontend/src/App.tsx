@@ -1,122 +1,96 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+// 路由配置 — spec §页面路由总览
+// 公开页（PublicLayout：SiteHeader + Outlet + SiteFooter）
+// 登录页（独立，无 header/footer）
+// 后台页（AdminGuard：无 token 跳 /login）
+// 404 兜底
 
-function App() {
-  const [count, setCount] = useState(0)
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import SiteHeader from './components/SiteHeader'
+import SiteFooter from './components/SiteFooter'
+import RouteProgress from './components/RouteProgress'
+import ScrollToTop from './components/ScrollToTop'
+import AdminLayout from './components/AdminLayout'
+import { getToken } from './api/client'
+import Home from './pages/Home'
+import PostDetail from './pages/PostDetail'
+import Archive from './pages/Archive'
+import Tags from './pages/Tags'
+import TagDetail from './pages/TagDetail'
+import Search from './pages/Search'
+import About from './pages/About'
+import NotFound from './pages/NotFound'
+import Login from './pages/Login'
+import AdminDashboard from './pages/AdminDashboard'
+import AdminPosts from './pages/AdminPosts'
+import AdminEditor from './pages/AdminEditor'
+import AdminMedia from './pages/AdminMedia'
 
+// 公开页布局：sticky header + 主内容 + footer，含 skip link（spec §9）
+// main 设 min-height 确保内容少时 footer 仍贴底，避免路由切换时 footer 跳动
+function PublicLayout() {
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <a href="#main-content" className="skip-link">
+        跳到主内容
+      </a>
+      <SiteHeader />
+      <main
+        id="main-content"
+        style={{
+          flex: 1,
+          minHeight: 'calc(100vh - var(--header-height, 64px))',
+        }}
+      >
+        <Outlet />
+      </main>
+      <SiteFooter />
     </>
   )
 }
 
-export default App
+// admin 路由守卫：未登录跳 /login
+function AdminGuard() {
+  const token = getToken()
+  if (!token) {
+    return <Navigate to="/login" replace />
+  }
+  return <Outlet />
+}
+
+export default function App() {
+  return (
+    <>
+      {/* 路由切换进度条 + 滚动到顶部 */}
+      <RouteProgress />
+      <ScrollToTop />
+      <Routes>
+        {/* 公开页（带 header/footer） */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/posts/:slug" element={<PostDetail />} />
+          <Route path="/archive" element={<Archive />} />
+          <Route path="/tags" element={<Tags />} />
+          <Route path="/tags/:slug" element={<TagDetail />} />
+          <Route path="/search" element={<Search />} />
+          <Route path="/about" element={<About />} />
+          {/* 404 兜底（也在公开布局下，保持 header/footer） */}
+          <Route path="*" element={<NotFound />} />
+        </Route>
+
+        {/* 登录页（独立，无 header/footer） */}
+        <Route path="/login" element={<Login />} />
+
+        {/* 后台（JWT 鉴权） */}
+        <Route path="/admin" element={<AdminGuard />}>
+          <Route element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="posts" element={<AdminPosts />} />
+            <Route path="posts/new" element={<AdminEditor />} />
+            <Route path="posts/:id/edit" element={<AdminEditor />} />
+            <Route path="media" element={<AdminMedia />} />
+          </Route>
+        </Route>
+      </Routes>
+    </>
+  )
+}

@@ -1,6 +1,6 @@
 # lexisflow 部署文档
 
-本文档面向 1.9GB 内存国内 VPS 的一键部署场景。服务器只需拿到代码仓库并配好镜像源，即可通过 `deploy/deploy.sh` 完成全流程部署。
+本文档面向 Docker 化一键部署场景。服务器只需拿到代码仓库并配好镜像源，即可通过 `deploy/deploy.sh` 完成全流程部署。
 
 ---
 
@@ -9,7 +9,7 @@
 | 项 | 说明 |
 |----|------|
 | 操作系统 | Linux（已在 Ubuntu / Debian 系上验证思路，CentOS 同样可用） |
-| 内存 | ≥ 1.9GB（当前内存预算合计约 1GB，剩余留给系统） |
+| 内存 | 建议 ≥ 2GB（当前内存预算合计约 1GB，剩余留给系统；2GB 机器绰绰有余） |
 | Docker | 已安装，且 `docker --version` 可正常输出 |
 | docker compose plugin | 已安装（v2 插件形态，命令为 `docker compose`，非旧版 `docker-compose`） |
 | 阿里云加速器地址 | 在 [阿里云容器镜像服务控制台](https://cr.console.aliyun.com/) 获取个人专属加速器地址，形如 `https://<your-id>.mirror.aliyuncs.com` |
@@ -146,7 +146,7 @@ bash deploy/deploy.sh
 
 ## 五、资源占用说明
 
-针对 1.9GB 内存 VPS 的内存预算：
+各服务的内存预算（在 `docker-compose.yml` 的 `mem_limit` 中配置）：
 
 | 服务 | mem_limit | 配置要点 |
 |------|-----------|---------|
@@ -156,7 +156,7 @@ bash deploy/deploy.sh
 | migrate | 128MB | 一次性容器，执行完即退出释放 |
 | **合计上限** | **1024MB** | **系统预留约 900MB** |
 
-系统预留的 900MB 给内核 + Docker daemon + page cache，对 1.9GB 机器绰绰有余。
+系统预留约 900MB 给内核 + Docker daemon + page cache，2GB 机器绰绰有余；内存更宽裕的机器可适当调高 `innodb_buffer_pool_size` 与 `maxmemory`。
 
 查看实时占用：
 
@@ -227,7 +227,7 @@ docker compose logs <service>
 
 - 调整 `docker-compose.yml` 里对应服务的 `mem_limit`
 - 优化服务自身配置（如 mysql 的 `innodb_buffer_pool_size`、redis 的 `maxmemory`）
-- 1.9GB 机器已无余量时考虑升级内存或换用更轻的镜像
+- 内存已无余量时考虑升级内存或换用更轻的镜像
 
 ### 4. 端口冲突
 

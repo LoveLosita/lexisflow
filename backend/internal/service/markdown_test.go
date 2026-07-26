@@ -8,7 +8,8 @@ import (
 func TestMarkdownRenderer_Heading(t *testing.T) {
 	r := NewMarkdownRenderer()
 	got := r.Render("## Title")
-	if !strings.Contains(got, "<h2>") || !strings.Contains(got, "Title</h2>") {
+	// 启用 AutoHeadingIDs 后，heading 会带 id 属性（id 由文本 slugify 而来）
+	if !strings.Contains(got, `<h2 id="title">`) || !strings.Contains(got, "Title</h2>") {
 		t.Errorf("heading not rendered correctly: %s", got)
 	}
 }

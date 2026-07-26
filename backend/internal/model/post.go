@@ -22,6 +22,8 @@ type Post struct {
 	PublishedAt     *time.Time `gorm:"column:published_at;index:idx_posts_status_published_at,priority:2,sort:desc" json:"published_at"`
 	CreatedAt       time.Time  `gorm:"column:created_at;not null" json:"created_at"`
 	UpdatedAt       time.Time  `gorm:"column:updated_at;not null;index:idx_posts_status_updated_at,priority:2,sort:desc" json:"updated_at"`
+	ReadTime        int        `gorm:"column:read_time;not null;default:0" json:"read_time"`
+	Toc             *string    `gorm:"column:toc;type:text" json:"toc"`
 }
 
 // TableName 指定 GORM 使用的表名。

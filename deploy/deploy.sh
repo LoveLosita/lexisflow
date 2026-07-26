@@ -158,8 +158,8 @@ log_step "部署状态"
 docker compose ps
 
 log_step "健康检查接口"
-log_info "curl http://127.0.0.1:8080/api/health"
-if curl -fsS http://127.0.0.1:8080/api/health; then
+log_info "curl http://127.0.0.1:8081/api/health"
+if curl -fsS http://127.0.0.1:8081/api/health; then
   echo ""
   log_info "应用健康检查接口返回正常"
 else
@@ -181,7 +181,7 @@ cat <<EOF
   启动所有服务：  docker compose up -d
 
 管理员登录：
-  POST http://127.0.0.1:8080/api/auth/login
+  POST http://127.0.0.1:8081/api/auth/login
   Body: {"username":"<LEXISFLOW_ADMIN_USERNAME>","password":"<LEXISFLOW_ADMIN_PASSWORD>"}
   账号密码见 .env 中的 LEXISFLOW_ADMIN_USERNAME / LEXISFLOW_ADMIN_PASSWORD
 

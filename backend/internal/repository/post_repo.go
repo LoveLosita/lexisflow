@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"time"
 
 	"gorm.io/gorm"
 
@@ -22,7 +23,24 @@ type PostRepository interface {
 	GetBySlug(ctx context.Context, slug string) (*model.Post, error)
 	ListPublished(ctx context.Context, offset, limit int) ([]model.Post, int64, error)
 	ListAll(ctx context.Context, offset, limit int, status string) ([]model.Post, int64, error)
+	// ListPublishedByTagSlug 返回指定 tag slug 下已发布文章（分页），按 published_at 倒序。
+	// 用于 GET /api/posts?tag=xxx 与 GET /api/tags/:slug/posts。
+	// tag 不存在时返回 (空切片, 0, nil)。
+	ListPublishedByTagSlug(ctx context.Context, offset, limit int, tagSlug string) ([]model.Post, int64, error)
+	// ListAllWithFilters 返回全部文章（含草稿），支持 status/q/tag 组合筛选，按 updated_at 倒序。
+	// 用于管理端 GET /api/admin/posts（带 q/tag/status 查询参数）。
+	ListAllWithFilters(ctx context.Context, offset, limit int, status, q, tagSlug string) ([]model.Post, int64, error)
 	ExistsBySlug(ctx context.Context, slug string, excludeID uint64) (bool, error)
+	// SearchPublished 在已发布文章的 title + content_markdown 上做 LIKE 模糊匹配，
+	// 按 published_at 倒序分页返回。用于 GET /api/search。
+	SearchPublished(ctx context.Context, q string, offset, limit int) ([]model.Post, int64, error)
+	// CountByStatus 统计指定 status 的文章数；status 为空时统计全部文章。
+	// 用于仪表盘统计的存量计数（total/published/draft）。
+	CountByStatus(ctx context.Context, status string) (int64, error)
+	// CountCreatedBetweenByStatus 统计 created_at 在 [start, end) 区间内、
+	// 且 status 匹配的文章数；status 为空时不按状态筛选。
+	// 用于仪表盘统计的本月/上月新增（含按状态细分）。
+	CountCreatedBetweenByStatus(ctx context.Context, start, end time.Time, status string) (int64, error)
 }
 
 type postRepository struct {
@@ -115,4 +133,109 @@ func (r *postRepository) ExistsBySlug(ctx context.Context, slug string, excludeI
 		return false, err
 	}
 	return count > 0, nil
+}
+
+// ListPublishedByTagSlug 返回指定 tag slug 下已发布文章（分页），按 published_at 倒序。
+//
+// 通过 post_tags 关联表 JOIN tags（按 slug）+ posts（按 status=published）。
+// tag slug 不存在时 JOIN 结果为空，返回 (空切片, 0, nil)。
+func (r *postRepository) ListPublishedByTagSlug(ctx context.Context, offset, limit int, tagSlug string) ([]model.Post, int64, error) {
+	var posts []model.Post
+	var total int64
+	q := r.db.WithContext(ctx).
+		Model(&model.Post{}).
+		Joins("JOIN post_tags ON post_tags.post_id = posts.id").
+		Joins("JOIN tags ON tags.id = post_tags.tag_id").
+		Where("posts.status = ?", "published").
+		Where("tags.slug = ?", tagSlug)
+	if err := q.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+	if err := q.Order("posts.published_at DESC").Offset(offset).Limit(limit).Find(&posts).Error; err != nil {
+		return nil, 0, err
+	}
+	return posts, total, nil
+}
+
+// ListAllWithFilters 返回全部文章（含草稿），支持 status/q/tag 组合筛选，按 updated_at 倒序。
+//
+// 三个筛选参数均为可选（空字符串表示不筛选）：
+//   - status：按 status 精确匹配；
+//   - q：在 title 与 summary 上做 LIKE 模糊匹配；
+//   - tagSlug：通过 post_tags JOIN tags 按 slug 筛选。
+func (r *postRepository) ListAllWithFilters(ctx context.Context, offset, limit int, status, q, tagSlug string) ([]model.Post, int64, error) {
+	var posts []model.Post
+	var total int64
+	query := r.db.WithContext(ctx).Model(&model.Post{})
+	if status != "" {
+		query = query.Where("posts.status = ?", status)
+	}
+	if q != "" {
+		like := "%" + q + "%"
+		query = query.Where("posts.title LIKE ? OR posts.summary LIKE ?", like, like)
+	}
+	if tagSlug != "" {
+		query = query.
+			Joins("JOIN post_tags ON post_tags.post_id = posts.id").
+			Joins("JOIN tags ON tags.id = post_tags.tag_id").
+			Where("tags.slug = ?", tagSlug)
+	}
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+	if err := query.Order("posts.updated_at DESC").Offset(offset).Limit(limit).Find(&posts).Error; err != nil {
+		return nil, 0, err
+	}
+	return posts, total, nil
+}
+
+// SearchPublished 在已发布文章的 title + content_markdown 上做 LIKE 模糊匹配，
+// 按 published_at 倒序分页返回。
+//
+// q 为空时由 service 层拦截返回 INVALID_REQUEST，本方法不重复校验。
+// LIKE 参数 "%q%" 不做 SQL 转义（依赖 GORM 参数化查询防注入），但需注意 % 与 _ 通配符
+// 会被当作 SQL 通配符匹配——博客搜索场景可接受（用户输入含 % 时匹配范围更广，不致错乱）。
+func (r *postRepository) SearchPublished(ctx context.Context, q string, offset, limit int) ([]model.Post, int64, error) {
+	var posts []model.Post
+	var total int64
+	like := "%" + q + "%"
+	query := r.db.WithContext(ctx).
+		Model(&model.Post{}).
+		Where("status = ?", "published").
+		Where("title LIKE ? OR content_markdown LIKE ?", like, like)
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+	if err := query.Order("published_at DESC").Offset(offset).Limit(limit).Find(&posts).Error; err != nil {
+		return nil, 0, err
+	}
+	return posts, total, nil
+}
+
+// CountByStatus 统计指定 status 的文章数；status 为空时统计全部文章。
+func (r *postRepository) CountByStatus(ctx context.Context, status string) (int64, error) {
+	var count int64
+	query := r.db.WithContext(ctx).Model(&model.Post{})
+	if status != "" {
+		query = query.Where("status = ?", status)
+	}
+	if err := query.Count(&count).Error; err != nil {
+		return 0, err
+	}
+	return count, nil
+}
+
+// CountCreatedBetweenByStatus 统计 created_at 在 [start, end) 区间内、
+// 且 status 匹配的文章数；status 为空时不按状态筛选。
+func (r *postRepository) CountCreatedBetweenByStatus(ctx context.Context, start, end time.Time, status string) (int64, error) {
+	var count int64
+	query := r.db.WithContext(ctx).Model(&model.Post{}).
+		Where("created_at >= ? AND created_at < ?", start, end)
+	if status != "" {
+		query = query.Where("status = ?", status)
+	}
+	if err := query.Count(&count).Error; err != nil {
+		return 0, err
+	}
+	return count, nil
 }

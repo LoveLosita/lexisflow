@@ -23,6 +23,10 @@ type gomarkdownRenderer struct {
 // 启用 GFM 常用扩展（parser.CommonExtensions）：Tables、Strikethrough、
 // Autolink（裸 URL 自动链接化，对应 Linkify）、FencedCode 等。
 //
+// 额外启用 AutoHeadingIDs：让 gomarkdown 自动给 <h1>-<h6> 生成 id 属性，
+// id 算法与 generateToc 用的 tocID 完全一致（tocID 复制了 gomarkdown 内部
+// 的 sanitizeHeadingID 算法），确保前端 TOC 锚点 #id 能命中正文标题。
+//
 // 代码块输出为 <pre><code> 包裹，不引入语法高亮库——博客场景下高亮可由
 // 前端 CSS 框架处理，服务端预渲染只保证结构正确（KISS）。
 //
@@ -31,7 +35,7 @@ type gomarkdownRenderer struct {
 // gomarkdown 此版本无 TaskList 扩展常量，task list 语法不特殊处理。
 func NewMarkdownRenderer() MarkdownRenderer {
 	return &gomarkdownRenderer{
-		extensions: parser.CommonExtensions,
+		extensions: parser.CommonExtensions | parser.AutoHeadingIDs,
 		renderer: html.NewRenderer(html.RendererOptions{
 			Flags: html.CommonFlags,
 		}),

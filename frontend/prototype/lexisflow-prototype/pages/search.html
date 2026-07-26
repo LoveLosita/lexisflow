@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>搜索 — 结果列表</title>
+    <style id="theme-vars">
+/* lexisflow design tokens — source of truth: frontend/docs/design-spec.md §2 */
+/* 主基调：工程感极简，纯灰阶配色 + 单一品牌色 #2563EB（spec accent） */
+/* brandPrefix = lexisflow */
+
+:root,
+.light {
+  /* spec §2.1 Light Mode — 原始 token */
+  --color-bg: #FFFFFF;
+  --color-bg-subtle: #FAFAFA;
+  --color-bg-muted: #F5F5F5;
+  --color-border: #EBEBEB;
+  --color-border-strong: #D4D4D4;
+  --color-text: #0D0D0D;
+  --color-text-secondary: #3C3C43;
+  --color-text-muted: #737373;
+  --color-link: #171717;
+  --color-link-hover: #000000;
+  --color-brand: #2563EB; /* spec --color-accent，作为单一品牌色 */
+  --color-code-text: #171717;
+  --color-code-keyword: #7C3AED;
+  --color-code-string: #16A34A;
+  --color-code-comment: #737373;
+  --color-code-function: #2563EB;
+  --color-code-number: #DC2626;
+
+  /* spec §2.3 字体 */
+  --font-sans: 'Geist Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+
+  /* spec §2.4 字号阶梯 */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+
+  /* spec §2.5 间距栅格（8px 节奏） */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* spec §2.6 圆角 */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+
+  /* spec §2.7 阴影 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  /* spec §2.8 过渡 */
+  --transition-duration: 150ms;
+  --transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 100ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* spec §2.9 内容容器宽度 */
+  --container-prose: 720px;
+  --container-wide: 1080px;
+  --container-full: 1280px;
+
+  /* brand 语义别名 — apply-html-head-contract.mjs head 基础设施 */
+  --lexisflow-background: var(--color-bg);
+  --lexisflow-foreground: var(--color-text);
+  --lexisflow-card: var(--color-bg-subtle);
+  --lexisflow-card-foreground: var(--color-text);
+  --lexisflow-popover: var(--color-bg);
+  --lexisflow-popover-foreground: var(--color-text);
+  --lexisflow-primary: var(--color-brand);
+  --lexisflow-primary-foreground: #FFFFFF;
+  --lexisflow-muted: var(--color-bg-muted);
+  --lexisflow-muted-foreground: var(--color-text-muted);
+  --lexisflow-border: var(--color-border);
+  --lexisflow-input: var(--color-border);
+  --lexisflow-ring: var(--color-brand);
+  --lexisflow-radius-sm: var(--radius-sm);
+  --lexisflow-radius-md: var(--radius-md);
+  --lexisflow-radius-lg: var(--radius-lg);
+  --lexisflow-font-sans: var(--font-sans);
+  --lexisflow-font-mono: var(--font-mono);
+}
+
+/* spec §2.2 Dark Mode — 一等公民预留（CSS 变量层切换） */
+.dark,
+[data-theme='dark'] {
+  --color-bg: #0A0A0A;
+  --color-bg-subtle: #141414;
+  --color-bg-muted: #1F1F1F;
+  --color-border: #262626;
+  --color-border-strong: #404040;
+  --color-text: #FAFAFA;
+  --color-text-secondary: #A3A3A3;
+  --color-text-muted: #737373;
+  --color-link: #FAFAFA;
+  --color-link-hover: #FFFFFF;
+  --color-brand: #3B82F6;
+  --color-code-text: #E5E5E5;
+  --color-code-keyword: #A78BFA;
+  --color-code-string: #4ADE80;
+  --color-code-comment: #737373;
+  --color-code-function: #60A5FA;
+  --color-code-number: #F87171;
+
+  --lexisflow-background: var(--color-bg);
+  --lexisflow-foreground: var(--color-text);
+  --lexisflow-card: var(--color-bg-subtle);
+  --lexisflow-card-foreground: var(--color-text);
+  --lexisflow-popover: var(--color-bg);
+  --lexisflow-popover-foreground: var(--color-text);
+  --lexisflow-primary: var(--color-brand);
+  --lexisflow-primary-foreground: #0A0A0A;
+  --lexisflow-muted: var(--color-bg-muted);
+  --lexisflow-muted-foreground: var(--color-text-muted);
+  --lexisflow-border: var(--color-border);
+  --lexisflow-input: var(--color-border);
+  --lexisflow-ring: var(--color-brand);
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--lexisflow-background);
+    --color-foreground: var(--lexisflow-foreground);
+    --color-card: var(--lexisflow-card);
+    --color-card-foreground: var(--lexisflow-card-foreground);
+    --color-popover: var(--lexisflow-popover);
+    --color-popover-foreground: var(--lexisflow-popover-foreground);
+    --color-primary: var(--lexisflow-primary);
+    --color-primary-foreground: var(--lexisflow-primary-foreground);
+    --color-muted: var(--lexisflow-muted);
+    --color-muted-foreground: var(--lexisflow-muted-foreground);
+    --color-border: var(--lexisflow-border);
+    --color-input: var(--lexisflow-input);
+    --color-ring: var(--lexisflow-ring);
+    --radius-sm: var(--lexisflow-radius-sm);
+    --radius-md: var(--lexisflow-radius-md);
+    --radius-lg: var(--lexisflow-radius-lg);
+  }
+  @layer base {
+    body { background: var(--lexisflow-background); color: var(--lexisflow-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-background { background-color: var(--lexisflow-background); }
+      .text-background { color: var(--lexisflow-background); }
+      .border-background { border-color: var(--lexisflow-background); }
+      .ring-background { --tw-ring-color: var(--lexisflow-background); }
+      .bg-foreground { background-color: var(--lexisflow-foreground); }
+      .text-foreground { color: var(--lexisflow-foreground); }
+      .border-foreground { border-color: var(--lexisflow-foreground); }
+      .ring-foreground { --tw-ring-color: var(--lexisflow-foreground); }
+      .bg-card { background-color: var(--lexisflow-card); }
+      .text-card { color: var(--lexisflow-card); }
+      .border-card { border-color: var(--lexisflow-card); }
+      .ring-card { --tw-ring-color: var(--lexisflow-card); }
+      .bg-card-foreground { background-color: var(--lexisflow-card-foreground); }
+      .text-card-foreground { color: var(--lexisflow-card-foreground); }
+      .border-card-foreground { border-color: var(--lexisflow-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--lexisflow-card-foreground); }
+      .bg-popover { background-color: var(--lexisflow-popover); }
+      .text-popover { color: var(--lexisflow-popover); }
+      .border-popover { border-color: var(--lexisflow-popover); }
+      .ring-popover { --tw-ring-color: var(--lexisflow-popover); }
+      .bg-popover-foreground { background-color: var(--lexisflow-popover-foreground); }
+      .text-popover-foreground { color: var(--lexisflow-popover-foreground); }
+      .border-popover-foreground { border-color: var(--lexisflow-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--lexisflow-popover-foreground); }
+      .bg-primary { background-color: var(--lexisflow-primary); }
+      .text-primary { color: var(--lexisflow-primary); }
+      .border-primary { border-color: var(--lexisflow-primary); }
+      .ring-primary { --tw-ring-color: var(--lexisflow-primary); }
+      .bg-primary-foreground { background-color: var(--lexisflow-primary-foreground); }
+      .text-primary-foreground { color: var(--lexisflow-primary-foreground); }
+      .border-primary-foreground { border-color: var(--lexisflow-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--lexisflow-primary-foreground); }
+      .bg-muted { background-color: var(--lexisflow-muted); }
+      .text-muted { color: var(--lexisflow-muted); }
+      .border-muted { border-color: var(--lexisflow-muted); }
+      .ring-muted { --tw-ring-color: var(--lexisflow-muted); }
+      .bg-muted-foreground { background-color: var(--lexisflow-muted-foreground); }
+      .text-muted-foreground { color: var(--lexisflow-muted-foreground); }
+      .border-muted-foreground { border-color: var(--lexisflow-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--lexisflow-muted-foreground); }
+      .bg-border { background-color: var(--lexisflow-border); }
+      .text-border { color: var(--lexisflow-border); }
+      .border-border { border-color: var(--lexisflow-border); }
+      .ring-border { --tw-ring-color: var(--lexisflow-border); }
+      .bg-input { background-color: var(--lexisflow-input); }
+      .text-input { color: var(--lexisflow-input); }
+      .border-input { border-color: var(--lexisflow-input); }
+      .ring-input { --tw-ring-color: var(--lexisflow-input); }
+      .bg-ring { background-color: var(--lexisflow-ring); }
+      .text-ring { color: var(--lexisflow-ring); }
+      .border-ring { border-color: var(--lexisflow-ring); }
+      .ring-ring { --tw-ring-color: var(--lexisflow-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <a href="#main-content" class="skip-link">跳到主内容</a>
+
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a href="/" class="site-logo">lexisflow</a>
+            <nav class="site-nav" aria-label="主导航">
+                <a href="/" data-dom-id="nav-home" class="site-nav__link">Home</a>
+                <a href="/archive" class="site-nav__link">Archive</a>
+                <a href="/about" class="site-nav__link">About</a>
+                <a href="/rss.xml" class="site-nav__link">RSS</a>
+                <button type="button" class="theme-toggle" aria-label="切换暗色模式" data-dom-id="theme-toggle">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2"></path>
+                        <path d="M12 20v2"></path>
+                        <path d="m4.93 4.93 1.41 1.41"></path>
+                        <path d="m17.66 17.66 1.41 1.41"></path>
+                        <path d="M2 12h2"></path>
+                        <path d="M20 12h2"></path>
+                        <path d="m6.34 17.66-1.41 1.41"></path>
+                        <path d="m19.07 4.93-1.41 1.41"></path>
+                    </svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <section class="search-hero" aria-label="搜索">
+            <div class="search-hero__inner">
+                <form class="search-form" role="search" onsubmit="return false;">
+                    <div class="search-form__field">
+                        <svg class="search-form__icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.3-4.3"></path>
+                        </svg>
+                        <input
+                            type="search"
+                            class="search-input"
+                            data-dom-id="search-input"
+                            placeholder="搜索文章..."
+                            value="分布式锁"
+                            aria-label="搜索文章"
+                            autocomplete="off"
+                        >
+                    </div>
+                    <button type="submit" class="search-submit" data-dom-id="search-submit">搜索</button>
+                </form>
+                <p class="search-summary">
+                    搜索结果：找到 <span class="search-summary__count">3</span> 篇关于 <mark>分布式锁</mark> 的文章
+                </p>
+            </div>
+        </section>
+
+        <section class="search-body" aria-label="搜索结果">
+            <div class="search-body__inner">
+                <div class="search-results">
+                    <article class="result">
+                        <h3 class="result__title">
+                            <a href="/posts/go-distributed-lock" data-dom-id="search-result-1">用 Go 实现一个<mark>分布式锁</mark></a>
+                        </h3>
+                        <p class="result__excerpt">从单机 sync.Mutex 到<mark>分布式锁</mark>的演进，etcd、Redis、Zookeeper 的选型权衡，以及 lease + fencing token 防止脑裂的工程实践。</p>
+                        <div class="result__meta">
+                            <time datetime="2026-07-20">2026-07-20</time>
+                            <span class="result__meta-sep" aria-hidden="true">·</span>
+                            <span class="result__tags">
+                                <a href="/tags/go" class="tag-pill">Go</a>
+                                <a href="/tags/分布式" class="tag-pill">分布式</a>
+                            </span>
+                            <span class="result__meta-sep" aria-hidden="true">·</span>
+                            <span class="result__slug">/posts/go-distributed-lock</span>
+                        </div>
+                    </article>
+
+                    <article class="result">
+                        <h3 class="result__title">
+                            <a href="/posts/distributed-lock-comparison" data-dom-id="search-result-2"><mark>分布式锁</mark>的选型：etcd vs Redis vs Zookeeper</a>
+                        </h3>
+                        <p class="result__excerpt">三种主流<mark>分布式锁</mark>实现方案的对比，CP 与 AP 的取舍，Redlock 算法的争议，以及为什么我们最终选择 etcd 作为<mark>分布式锁</mark>的基础设施。</p>
+                        <div class="result__meta">
+                            <time datetime="2026-07-12">2026-07-12</time>
+                            <span class="result__meta-sep" aria-hidden="true">·</span>
+                            <span class="result__tags">
+                                <a href="/tags/分布式" class="tag-pill">分布式</a>
+                                <a href="/tags/etcd" class="tag-pill">etcd</a>
+                            </span>
+                            <span class="result__meta-sep" aria-hidden="true">·</span>
+                            <span class="result__slug">/posts/distributed-lock-comparison</span>
+                        </div>
+                    </article>
+
+                    <article class="result">
+                        <h3 class="result__title">
+                            <a href="/posts/redlock-analysis" data-dom-id="search-result-3">Redis Redlock 算法详解与争议</a>
+                        </h3>
+                        <p class="result__excerpt">Martin Kleppmann 与 antirez 关于 Redlock 的著名争论，<mark>分布式锁</mark>的正确性证明，以及在网络分区下<mark>分布式锁</mark>可能失效的场景分析。</p>
+                        <div class="result__meta">
+                            <time datetime="2026-07-05">2026-07-05</time>
+                            <span class="result__meta-sep" aria-hidden="true">·</span>
+                            <span class="result__tags">
+                                <a href="/tags/redis" class="tag-pill">Redis</a>
+                                <a href="/tags/分布式" class="tag-pill">分布式</a>
+                            </span>
+                            <span class="result__meta-sep" aria-hidden="true">·</span>
+                            <span class="result__slug">/posts/redlock-analysis</span>
+                        </div>
+                    </article>
+
+                    <nav class="pagination" aria-label="分页">
+                        <span class="pagination__info">第 1 页 / 共 1 页</span>
+                    </nav>
+                </div>
+
+                <aside class="search-aside" aria-label="热门搜索">
+                    <section class="aside-card">
+                        <h2 class="aside-card__title">热门搜索</h2>
+                        <ul class="aside-card__list">
+                            <li><a href="/search?q=分布式锁" class="aside-card__link"><mark>分布式锁</mark></a></li>
+                            <li><a href="/search?q=etcd" class="aside-card__link">etcd</a></li>
+                            <li><a href="/search?q=Redis" class="aside-card__link">Redis</a></li>
+                            <li><a href="/search?q=React+19" class="aside-card__link">React 19</a></li>
+                            <li><a href="/search?q=Viper" class="aside-card__link">Viper</a></li>
+                            <li><a href="/search?q=配置中心" class="aside-card__link">配置中心</a></li>
+                            <li><a href="/search?q=Go+并发" class="aside-card__link">Go 并发</a></li>
+                            <li><a href="/search?q=微服务" class="aside-card__link">微服务</a></li>
+                        </ul>
+                    </section>
+                </aside>
+            </div>
+        </section>
+
+        <!-- 空结果态：以下为搜索无结果时的视觉状态展示，与上方有结果态区分 -->
+        <section class="search-empty" aria-label="空结果态预览">
+            <div class="search-empty__inner">
+                <p class="search-empty__label">空结果态预览</p>
+                <div class="empty-state">
+                    <div class="empty-state__icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.3-4.3"></path>
+                            <path d="M8 11h6"></path>
+                        </svg>
+                    </div>
+                    <h3 class="empty-state__title">未找到相关文章</h3>
+                    <p class="empty-state__desc">没有匹配「<span class="empty-state__term">fencing token</span>」的文章。试试其他关键词，或看看下面的热门搜索。</p>
+                    <div class="empty-state__suggestions">
+                        <a href="/search?q=分布式锁" class="tag-pill">分布式锁</a>
+                        <a href="/search?q=etcd" class="tag-pill">etcd</a>
+                        <a href="/search?q=Redis" class="tag-pill">Redis</a>
+                        <a href="/search?q=Go" class="tag-pill">Go</a>
+                        <a href="/search?q=配置中心" class="tag-pill">配置中心</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <p class="site-footer__copy">© 2026 losita.</p>
+            <nav class="site-footer__social" aria-label="社交链接">
+                <a href="https://github.com" class="site-footer__link" rel="noopener noreferrer" target="_blank">GitHub</a>
+                <a href="https://twitter.com" class="site-footer__link" rel="noopener noreferrer" target="_blank">Twitter</a>
+                <a href="mailto:hi@lexisflow.dev" class="site-footer__link">Email</a>
+            </nav>
+        </div>
+    </footer>
+
+    <style>
+        /* ===== Base ===== */
+        body,
+        .font-sans {
+            font-family: var(--font-sans);
+        }
+
+        /* ===== Skip Link ===== */
+        .skip-link {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            z-index: 100;
+            padding: var(--space-2) var(--space-4);
+            background: var(--color-bg);
+            color: var(--color-text);
+            font-size: var(--text-sm);
+            text-decoration: none;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+        }
+        .skip-link:focus {
+            left: var(--space-4);
+            top: var(--space-4);
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+        }
+
+        /* ===== Sticky Header ===== */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--color-border);
+        }
+        .site-header__inner {
+            max-width: var(--container-full);
+            margin: 0 auto;
+            padding: 0 var(--space-8);
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .site-logo {
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: var(--text-lg);
+            color: var(--color-text);
+            text-decoration: none;
+        }
+        .site-nav {
+            display: flex;
+            align-items: center;
+            gap: var(--space-6);
+        }
+        .site-nav__link {
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            transition: color var(--transition-duration) var(--transition-easing);
+        }
+        .site-nav__link:hover {
+            color: var(--color-text);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .site-nav__link:active {
+            color: var(--color-brand);
+        }
+        .site-nav__link--active {
+            color: var(--color-text);
+        }
+        .theme-toggle {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: var(--color-text-secondary);
+            transition: background-color var(--transition-duration) var(--transition-easing);
+        }
+        .theme-toggle:hover {
+            background: var(--color-bg-muted);
+        }
+        .theme-toggle:focus-visible {
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+        }
+        .theme-toggle svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* ===== Search Hero ===== */
+        .search-hero {
+            max-width: var(--container-wide);
+            margin: 0 auto;
+            padding: var(--space-16) var(--space-8) var(--space-8);
+        }
+        .search-hero__inner {
+            max-width: var(--container-prose);
+            margin: 0 auto;
+        }
+        .search-form {
+            display: flex;
+            gap: var(--space-2);
+            width: 100%;
+        }
+        .search-form__field {
+            position: relative;
+            flex: 1;
+        }
+        .search-form__icon {
+            position: absolute;
+            left: var(--space-4);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--color-text-muted);
+            pointer-events: none;
+        }
+        .search-input {
+            width: 100%;
+            padding: var(--space-4) var(--space-4) var(--space-4) 48px;
+            font-family: var(--font-sans);
+            font-size: var(--text-lg);
+            color: var(--color-text);
+            background: var(--color-bg);
+            border: 1px solid var(--color-border-strong);
+            border-radius: var(--radius-md);
+            transition: border-color var(--transition-duration) var(--transition-easing),
+                        box-shadow var(--transition-duration) var(--transition-easing);
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .search-input::placeholder {
+            color: var(--color-text-muted);
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--color-brand);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 20%, transparent);
+        }
+        .search-submit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-4) var(--space-6);
+            font-family: var(--font-sans);
+            font-size: var(--text-base);
+            font-weight: 500;
+            color: var(--color-bg);
+            background: var(--color-brand);
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: background-color var(--transition-duration) var(--transition-easing);
+            white-space: nowrap;
+        }
+        .search-submit:hover {
+            background: color-mix(in srgb, var(--color-brand) 88%, var(--color-text));
+        }
+        .search-submit:active {
+            background: var(--color-brand);
+        }
+        .search-submit:focus-visible {
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+        }
+        .search-summary {
+            margin-top: var(--space-4);
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+        }
+        .search-summary__count {
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        /* ===== Highlight (mark) ===== */
+        mark {
+            background: color-mix(in srgb, var(--color-brand) 14%, transparent);
+            color: var(--color-brand);
+            padding: 1px 4px;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+        }
+
+        /* ===== Search Body (results + aside) ===== */
+        .search-body {
+            max-width: var(--container-wide);
+            margin: 0 auto;
+            padding: 0 var(--space-8) var(--space-16);
+        }
+        .search-body__inner {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 280px;
+            gap: var(--space-12);
+            align-items: start;
+        }
+
+        /* ===== Result Item ===== */
+        .result {
+            padding: var(--space-6) 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+        .result:first-child {
+            padding-top: 0;
+        }
+        .result__title {
+            font-size: var(--text-xl);
+            font-weight: 600;
+            color: var(--color-text);
+            line-height: 1.3;
+            margin: 0;
+        }
+        .result__title a {
+            color: var(--color-text);
+            text-decoration: none;
+            transition: color var(--transition-duration) var(--transition-easing);
+        }
+        .result__title a:hover {
+            color: var(--color-link-hover);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .result__title a:active {
+            color: var(--color-brand);
+        }
+        .result__title a:focus-visible {
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+        }
+        .result__excerpt {
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+            margin-top: var(--space-2);
+        }
+        .result__meta {
+            margin-top: var(--space-3);
+            font-size: var(--text-xs);
+            color: var(--color-text-muted);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-2);
+        }
+        .result__meta-sep {
+            color: var(--color-border-strong);
+        }
+        .result__tags {
+            display: inline-flex;
+            gap: var(--space-1);
+        }
+        .result__slug {
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+            color: var(--color-text-muted);
+        }
+
+        /* ===== Tag Pill ===== */
+        .tag-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px var(--space-2);
+            background: var(--color-bg-muted);
+            color: var(--color-text-secondary);
+            font-size: var(--text-xs);
+            text-decoration: none;
+            border-radius: var(--radius-full);
+            transition: background-color var(--transition-duration) var(--transition-easing),
+                        color var(--transition-duration) var(--transition-easing);
+        }
+        .tag-pill:hover {
+            background: var(--color-border);
+            color: var(--color-text);
+        }
+        .tag-pill:focus-visible {
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+        }
+
+        /* ===== Pagination ===== */
+        .pagination {
+            margin-top: var(--space-8);
+            text-align: center;
+        }
+        .pagination__info {
+            font-size: var(--text-sm);
+            color: var(--color-text-muted);
+        }
+
+        /* ===== Aside ===== */
+        .search-aside {
+            position: sticky;
+            top: 80px;
+        }
+        .aside-card {
+            padding: var(--space-6);
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+        }
+        .aside-card__title {
+            font-size: var(--text-xs);
+            font-weight: 600;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin: 0 0 var(--space-4);
+        }
+        .aside-card__list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .aside-card__list li {
+            border-bottom: 1px solid var(--color-border);
+        }
+        .aside-card__list li:last-child {
+            border-bottom: none;
+        }
+        .aside-card__link {
+            display: block;
+            padding: var(--space-2) 0;
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            transition: color var(--transition-duration) var(--transition-easing);
+        }
+        .aside-card__link:hover {
+            color: var(--color-text);
+        }
+        .aside-card__link:focus-visible {
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+            border-radius: var(--radius-sm);
+        }
+
+        /* ===== Empty State ===== */
+        .search-empty {
+            max-width: var(--container-wide);
+            margin: 0 auto;
+            padding: 0 var(--space-8) var(--space-24);
+        }
+        .search-empty__inner {
+            max-width: var(--container-prose);
+            margin: 0 auto;
+        }
+        .search-empty__label {
+            font-size: var(--text-xs);
+            font-weight: 600;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin: 0 0 var(--space-3);
+        }
+        .empty-state {
+            padding: var(--space-12) var(--space-8);
+            border: 2px dashed var(--color-border-strong);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            background: var(--color-bg-subtle);
+        }
+        .empty-state__icon {
+            color: var(--color-text-muted);
+            margin-bottom: var(--space-4);
+            display: flex;
+            justify-content: center;
+        }
+        .empty-state__title {
+            font-size: var(--text-xl);
+            font-weight: 600;
+            color: var(--color-text);
+            margin: 0 0 var(--space-2);
+        }
+        .empty-state__desc {
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+            margin: 0 0 var(--space-6);
+        }
+        .empty-state__term {
+            font-weight: 500;
+            color: var(--color-text);
+        }
+        .empty-state__suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: var(--space-2);
+        }
+
+        /* ===== Footer ===== */
+        .site-footer {
+            border-top: 1px solid var(--color-border);
+            padding: var(--space-12) 0;
+            margin-top: var(--space-24);
+            font-size: var(--text-sm);
+            color: var(--color-text-muted);
+        }
+        .site-footer__inner {
+            max-width: var(--container-wide);
+            margin: 0 auto;
+            padding: 0 var(--space-8);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .site-footer__copy {
+            margin: 0;
+        }
+        .site-footer__social {
+            display: flex;
+            gap: var(--space-4);
+        }
+        .site-footer__link {
+            font-size: var(--text-sm);
+            color: var(--color-text-muted);
+            text-decoration: none;
+            transition: color var(--transition-duration) var(--transition-easing);
+        }
+        .site-footer__link:hover {
+            color: var(--color-text);
+        }
+        .site-footer__link:focus-visible {
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+        }
+
+        /* ===== Global focus-visible fallback ===== */
+        a:focus-visible {
+            outline: 2px solid var(--color-brand);
+            outline-offset: 2px;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 880px) {
+            .search-body__inner {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .search-aside {
+                position: static;
+            }
+            .search-form {
+                flex-direction: column;
+            }
+            .search-submit {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+    </style>
+    <script>
+        (function () {
+            var html = document.documentElement;
+            var stored = localStorage.getItem('lexisflow-theme');
+            if (stored === 'dark') {
+                html.classList.remove('light');
+                html.classList.add('dark');
+            } else if (stored === 'light') {
+                html.classList.remove('dark');
+                html.classList.add('light');
+            } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                html.classList.remove('light');
+                html.classList.add('dark');
+            }
+
+            var toggle = document.querySelector('[data-dom-id="theme-toggle"]');
+            if (toggle) {
+                toggle.addEventListener('click', function () {
+                    if (html.classList.contains('dark')) {
+                        html.classList.remove('dark');
+                        html.classList.add('light');
+                        localStorage.setItem('lexisflow-theme', 'light');
+                    } else {
+                        html.classList.remove('light');
+                        html.classList.add('dark');
+                        localStorage.setItem('lexisflow-theme', 'dark');
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

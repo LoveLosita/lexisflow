@@ -1,0 +1,675 @@
+{
+  "skillProvenance": {
+    "name": "solo-design",
+    "version": "2026.07.22.00.00.00",
+    "version_source": "skill-release-manifest.json",
+    "read_status": "ok"
+  },
+  "project": {
+    "resolvedLane": "existing_edit_add_comparison",
+    "intentProfile": {
+      "caseFamily": "existing_edit_add_comparison",
+      "operatingMode": "existing-edit",
+      "routingReason": "Existing .design project matched. User asks to enhance both pages based on current prototype (基于它的基础上有所创新 + 推荐组合全搞上). No explicit in-place wording (覆盖/替换/不要新增), so Quick Path A1 applies: create comparison pages, keep source immutable.",
+      "sourceType": "existing-project",
+      "graphicStrategy": null
+    },
+    "mutationContext": {
+      "mutationMode": "comparison-page",
+      "derivationType": "comparison-page",
+      "inPlaceEditAllowed": false,
+      "sourcePages": [
+        { "sourcePageId": "page-home", "sourceHtmlSrc": "pages/home.html", "newPageId": "page-home-enhanced", "newHtmlSrc": "pages/home-enhanced.html" },
+        { "sourcePageId": "page-post-detail", "sourceHtmlSrc": "pages/post-detail.html", "newPageId": "page-post-detail-enhanced", "newHtmlSrc": "pages/post-detail-enhanced.html" },
+        { "sourcePageId": "page-home-enhanced", "sourceHtmlSrc": "pages/home-enhanced.html", "newPageId": "page-home-with-sidebar", "newHtmlSrc": "pages/home-with-sidebar.html" }
+      ],
+      "addedPages": [
+        { "pageId": "page-archive", "htmlSrc": "pages/archive.html", "title": "归档 — 时间线" },
+        { "pageId": "page-tags", "htmlSrc": "pages/tags.html", "title": "标签 — 主题聚合" },
+        { "pageId": "page-search", "htmlSrc": "pages/search.html", "title": "搜索 — 结果列表" },
+        { "pageId": "page-about", "htmlSrc": "pages/about.html", "title": "关于 — 博主介绍" },
+        { "pageId": "page-404", "htmlSrc": "pages/404.html", "title": "404 — 页面未找到" },
+        { "pageId": "page-login", "htmlSrc": "pages/login.html", "title": "登录 — 管理后台入口" },
+        { "pageId": "page-admin-dashboard", "htmlSrc": "pages/admin-dashboard.html", "title": "后台 — 仪表盘" },
+        { "pageId": "page-admin-posts", "htmlSrc": "pages/admin-posts.html", "title": "后台 — 文章管理（列表+编辑器）" },
+        { "pageId": "page-admin-editor", "htmlSrc": "pages/admin-editor.html", "title": "后台 — 文章编辑器" },
+        { "pageId": "page-admin-media", "htmlSrc": "pages/admin-media.html", "title": "后台 — 媒体库" },
+        { "pageId": "page-tag-detail", "htmlSrc": "pages/tag-detail.html", "title": "标签详情 — Go" },
+        { "pageId": "page-home-with-sidebar", "htmlSrc": "pages/home-with-sidebar.html", "title": "首页 — 双栏侧边栏版" }
+      ],
+      "sourceProjectLaneHeritage": {
+        "inheritedLane": "free_exploration",
+        "styleContinuityAnchorsInherited": true
+      }
+    },
+    "deviceType": "desktop",
+    "selectedIntentWorkflowRead": true,
+    "contextReadScope": {
+      "mainAgent": {
+        "forbiddenReads": [
+          "other intent-workflows/**",
+          "Sub-Agent implementation files before dispatch"
+        ]
+      },
+      "pageSubAgent": {
+        "allowedReads": [
+          "current lane page runtime guide",
+          "current lane dispatch contract excerpt",
+          "current Page Packet",
+          "supplementaryReads[] only"
+        ],
+        "forbiddenReads": [
+          "SKILL.md full re-read",
+          "other intent-workflows/**",
+          "full runtime-orchestration-summary.json unless explicitly sliced"
+        ]
+      },
+      "readScopeLedgerWriter": "shared-runtime/deterministic-tooling/build-page-dispatch-manifest.mjs"
+    },
+    "contextRequirementsLoaded": [
+      {
+        "path": "shared-runtime/runtime-boundaries/lane-runtime-contracts.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "shared-runtime/agent-dispatch-runtime/lane-dispatch-index.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "delivery-quality/page-rendering-quality-gate.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "delivery-quality/design-artifact-validation.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "delivery-quality/delivery-evidence-contract.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "visual-experience/visual-experience-guidelines.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "shared-runtime/agent-dispatch-runtime/shared-page-rendering-kernel.md",
+        "readStatus": "loaded",
+        "bodyRead": true,
+        "loadKind": "declared-load"
+      }
+    ],
+    "validationRunDiscipline": {
+      "maxFullValidationRuns": 2,
+      "softWarningsTriggerRepair": false,
+      "blockingRepairMode": "targeted-once",
+      "forbiddenRepairTriggers": [
+        "soft-warning-only",
+        "provenance-warning-only",
+        "style-warning-only"
+      ]
+    },
+    "lowValueCallWatchdog": {
+      "applies": true,
+      "noProgressSignals": [
+        "no_tool_call",
+        "no_artifact_diff",
+        "no_structured_decision"
+      ],
+      "noProgressNextAction": "enter_readiness_or_blocked_summary"
+    },
+    "cssPreflightEvidence": {
+      "applies": true,
+      "status": "passed",
+      "command": "node shared-runtime/deterministic-tooling/apply-html-head-contract.mjs colors_and_type.css .preflight/preflight.html --title=\"Preflight\" --lang=zh --prefix=lexisflow",
+      "brandPrefix": "lexisflow",
+      "checks": {
+        "themeVars": "present",
+        "semanticTokenFallback": "present",
+        "themeInline": "present",
+        "tailwindCdn": "present",
+        "htmlClass": "present",
+        "semanticMappings": "resolved"
+      },
+      "retryCount": 0,
+      "blockingReason": null
+    },
+    "styleContinuityAnchors": [
+      "Sticky header with backdrop-blur(12px) + semi-transparent bg + 1px bottom border (shared across both pages, spec §3.1)",
+      "Geist Sans typography stack with spec §2.4 type scale (text-xs/sm/base/lg/xl/2xl/3xl/4xl)",
+      "8px rhythm spacing grid (spec §2.5: 4/8/12/16/24/32/48/64/96/128)",
+      "Pure grayscale palette + single brand accent #2563EB used only for focus/active/CTA (spec §2.1, §1)",
+      "Link interaction: no underline default, underline on hover with offset 2px, 150ms cubic-bezier(0.4,0,0.2,1) transition (spec §5.1, §2.8)",
+      "Footer: 1px top border + text-sm + text-muted + space-12 vertical padding (spec §3.2)"
+    ],
+    "sharedProjectShellContract": {
+      "type": "web-document",
+      "sharedRegions": [
+        "sticky-header",
+        "footer"
+      ],
+      "headerContract": {
+        "heightDesktop": "64px",
+        "heightMobile": "56px",
+        "sticky": true,
+        "backdrop": "blur(12px) + rgba(255,255,255,0.8) light / rgba(10,10,10,0.8) dark",
+        "borderBottom": "1px solid var(--color-border)",
+        "left": "logo text 'lexisflow' — Geist Sans weight 600, 18px, color var(--color-text)",
+        "right": "nav links (Home / Archive / About / RSS) + theme-toggle icon button (32px, radius-md, SVG sun/moon stroke 1.5px)",
+        "navLinkStyle": "text-sm, color var(--color-text-secondary), hover var(--color-text), no underline default, underline on hover, active link color change only"
+      },
+      "footerContract": {
+        "borderTop": "1px solid var(--color-border)",
+        "paddingY": "var(--space-12) 48px",
+        "left": "© 2026 losita.",
+        "right": "social links (GitHub / Twitter / Email)",
+        "fontSize": "var(--text-sm)",
+        "color": "var(--color-text-muted)"
+      },
+      "containerContract": {
+        "prose": "720px (post-detail)",
+        "wide": "1080px (home hero+list outer)",
+        "listInner": "720px (home post list aligns with prose)",
+        "paddingMobile": "var(--space-4) 16px",
+        "paddingDesktop": "var(--space-8) 32px"
+      },
+      "typographyContract": {
+        "fontSans": "var(--font-sans) Geist Sans + Inter fallback + PingFang SC / Microsoft YaHei",
+        "fontMono": "var(--font-mono) Geist Mono + JetBrains Mono fallback",
+        "typeScale": "spec §2.4: text-xs(12)/sm(14)/base(16)/lg(18)/xl(20)/2xl(24)/3xl(30)/4xl(36)"
+      },
+      "colorContract": {
+        "palette": "pure grayscale (spec §2.1) + single brand #2563EB for focus/active/CTA only",
+        "darkModeReserved": "spec §2.2 tokens defined in CSS variable layer, not activated in this prototype"
+      },
+      "transitionContract": {
+        "duration": "150ms",
+        "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "fast": "100ms"
+      },
+      "activeStateRule": "header nav active link uses single emphasis method (color change only); no border+weight+bg stack"
+    },
+    "dispatchPreflightManifest": [
+      {
+        "recorded_at": "2026-07-26T04:58:57.278Z",
+        "generatedBy": "build-page-dispatch-manifest.mjs",
+        "packetType": "FreePagePacket",
+        "laneContract": {
+          "resolvedLane": "free_exploration",
+          "packetType": "FreePagePacket",
+          "pageRuntimeGuide": "intent-workflows/intent-page-free-exploration/free-exploration-page-runtime.md",
+          "dispatchContract": "intent-workflows/intent-page-free-exploration/dispatch-contract.md"
+        },
+        "taskLinePresent": true,
+        "outputPathPresent": true,
+        "sharedTemplate": "intent-workflows/intent-page-free-exploration/free-exploration-page-runtime.md",
+        "nodeId": "page-home",
+        "htmlSrc": "pages/home.html",
+        "supplementaryReads": [],
+        "allowedWritePaths": [
+          "pages/home.html",
+          "assets/"
+        ],
+        "forbiddenWriteRoots": [
+          "*.design",
+          "runtime-orchestration-summary.json",
+          "validation-report.json",
+          "finish-readiness-report.json",
+          "restore-contract-report.json",
+          "page-generation-summary.json"
+        ],
+        "toolPolicy": {
+          "todoWriteAllowed": false,
+          "validationScriptsAllowed": false,
+          "previewAllowed": false,
+          "helperScriptsAllowed": false,
+          "designFileWriteAllowed": false,
+          "allowedWritePaths": [
+            "pages/home.html",
+            "assets/"
+          ]
+        },
+        "skillRuntime": {
+          "skillDir": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design",
+          "deterministicToolDir": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling",
+          "toolPaths": {
+            "applyHtmlHeadContract": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/apply-html-head-contract.mjs",
+            "recordDispatchCompletion": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/record-dispatch-completion.mjs",
+            "buildPageDispatchManifest": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/build-page-dispatch-manifest.mjs",
+            "validateDesignWorkspace": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/validate-design-workspace.mjs",
+            "validateFinishReadiness": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/validate-finish-readiness.mjs",
+            "validateRestoreContract": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/validate-restore-contract.mjs"
+          },
+          "requiredForPageSubAgent": [
+            "applyHtmlHeadContract",
+            "recordDispatchCompletion"
+          ],
+          "pathInjection": "absolute",
+          "pathContract": "Do not use {SKILL_DIR} placeholders inside Page Sub-Agent packets; use toolPaths.* absolute paths.",
+          "commandTemplates": {
+            "recordDispatchCompletion": "node '/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/record-dispatch-completion.mjs' '/Users/losita/Developer/Go/lexisflow/frontend/prototype/lexisflow-prototype' --node-id='page-home' --html-src='pages/home.html' --status=completed --changed-files=<comma-separated-project-relative-files> --trace-digest=<main-agent-runtime-trace-digest> --tool-ledger-json=<tool-ledger-json-or-file>"
+          }
+        },
+        "cssFilePath": "/Users/losita/Developer/Go/lexisflow/frontend/prototype/lexisflow-prototype/colors_and_type.css",
+        "htmlFilePath": "/Users/losita/Developer/Go/lexisflow/frontend/prototype/lexisflow-prototype/pages/home.html",
+        "brandPrefix": "lexisflow",
+        "aestheticsMode": "free-explore",
+        "toolDisciplineBlockPresent": true,
+        "fillHtmlHeadCommand": "node '/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/apply-html-head-contract.mjs' '/Users/losita/Developer/Go/lexisflow/frontend/prototype/lexisflow-prototype/colors_and_type.css' '/Users/losita/Developer/Go/lexisflow/frontend/prototype/lexisflow-prototype/pages/home.html' --title='首页 — 文章列表' --lang='zh-CN' --prefix='lexisflow'",
+        "headFillMode": "skeleton-first",
+        "viewportMode": null,
+        "completionSchemaExpected": "compact",
+        "restoreFields": null,
+        "restoreContractStatus": null,
+        "restoreCompactPacket": null,
+        "deterministicCommands": null,
+        "sourceAuthorityLock": null,
+        "preDispatchFileHashes": {
+          "lexisflow-prototype.design": "cf989a9965a3debf9c5f9d6f4ed2cb676919f45408e0b64109558f682663adcc"
+        },
+        "contextPreflight": {
+          "workflowPath": "intent-workflows/intent-page-free-exploration/INTENT_WORKFLOW.md",
+          "requiredContextFiles": [
+            "shared-runtime/runtime-boundaries/lane-runtime-contracts.md",
+            "shared-runtime/agent-dispatch-runtime/lane-dispatch-index.md",
+            "delivery-quality/page-rendering-quality-gate.md",
+            "delivery-quality/design-artifact-validation.md",
+            "delivery-quality/delivery-evidence-contract.md",
+            "visual-experience/visual-experience-guidelines.md"
+          ],
+          "optionalContextFiles": [],
+          "passed": true
+        },
+        "pageSliceOnly": true,
+        "requiredFieldsPresent": true,
+        "missingFields": [],
+        "fillHtmlHeadCommandValid": true,
+        "mobileNavigation": {
+          "required": false,
+          "appliesToThisPage": false,
+          "canonicalHtmlIncluded": false,
+          "missingFields": []
+        },
+        "persistedToSummary": true,
+        "taskQueryAudited": false,
+        "proofSource": "summary-only",
+        "largeWorkflowFilesInTaskQuery": null
+      },
+      {
+        "recorded_at": "2026-07-26T04:58:57.278Z",
+        "generatedBy": "build-page-dispatch-manifest.mjs",
+        "packetType": "FreePagePacket",
+        "laneContract": {
+          "resolvedLane": "free_exploration",
+          "packetType": "FreePagePacket",
+          "pageRuntimeGuide": "intent-workflows/intent-page-free-exploration/free-exploration-page-runtime.md",
+          "dispatchContract": "intent-workflows/intent-page-free-exploration/dispatch-contract.md"
+        },
+        "taskLinePresent": true,
+        "outputPathPresent": true,
+        "sharedTemplate": "intent-workflows/intent-page-free-exploration/free-exploration-page-runtime.md",
+        "nodeId": "page-post-detail",
+        "htmlSrc": "pages/post-detail.html",
+        "supplementaryReads": [],
+        "allowedWritePaths": [
+          "pages/post-detail.html",
+          "assets/"
+        ],
+        "forbiddenWriteRoots": [
+          "*.design",
+          "runtime-orchestration-summary.json",
+          "validation-report.json",
+          "finish-readiness-report.json",
+          "restore-contract-report.json",
+          "page-generation-summary.json"
+        ],
+        "toolPolicy": {
+          "todoWriteAllowed": false,
+          "validationScriptsAllowed": false,
+          "previewAllowed": false,
+          "helperScriptsAllowed": false,
+          "designFileWriteAllowed": false,
+          "allowedWritePaths": [
+            "pages/post-detail.html",
+            "assets/"
+          ]
+        },
+        "skillRuntime": {
+          "skillDir": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design",
+          "deterministicToolDir": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling",
+          "toolPaths": {
+            "applyHtmlHeadContract": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/apply-html-head-contract.mjs",
+            "recordDispatchCompletion": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/record-dispatch-completion.mjs",
+            "buildPageDispatchManifest": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/build-page-dispatch-manifest.mjs",
+            "validateDesignWorkspace": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/validate-design-workspace.mjs",
+            "validateFinishReadiness": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/validate-finish-readiness.mjs",
+            "validateRestoreContract": "/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/validate-restore-contract.mjs"
+          },
+          "requiredForPageSubAgent": [
+            "applyHtmlHeadContract",
+            "recordDispatchCompletion"
+          ],
+          "pathInjection": "absolute",
+          "pathContract": "Do not use {SKILL_DIR} placeholders inside Page Sub-Agent packets; use toolPaths.* absolute paths.",
+          "commandTemplates": {
+            "recordDispatchCompletion": "node '/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/record-dispatch-completion.mjs' '/Users/losita/Developer/Go/lexisflow/frontend/prototype/lexisflow-prototype' --node-id='page-post-detail' --html-src='pages/post-detail.html' --status=completed --changed-files=<comma-separated-project-relative-files> --trace-digest=<main-agent-runtime-trace-digest> --tool-ledger-json=<tool-ledger-json-or-file>"
+          }
+        },
+        "cssFilePath": "/Users/losita/Developer/Go/lexisflow/frontend/prototype/lexisflow-prototype/colors_and_type.css",
+        "htmlFilePath": "/Users/losita/Developer/Go/lexisflow/frontend/prototype/lexisflow-prototype/pages/post-detail.html",
+        "brandPrefix": "lexisflow",
+        "aestheticsMode": "free-explore",
+        "toolDisciplineBlockPresent": true,
+        "fillHtmlHeadCommand": "node '/Users/losita/.trae-cn/builtin/design/hebe/skills/solo-design/shared-runtime/deterministic-tooling/apply-html-head-contract.mjs' '/Users/losita/Developer/Go/lexisflow/frontend/prototype/lexisflow-prototype/colors_and_type.css' '/Users/losita/Developer/Go/lexisflow/frontend/prototype/lexisflow-prototype/pages/post-detail.html' --title='文章详情 — 用 Go 实现一个分布式锁' --lang='zh-CN' --prefix='lexisflow'",
+        "headFillMode": "skeleton-first",
+        "viewportMode": null,
+        "completionSchemaExpected": "compact",
+        "restoreFields": null,
+        "restoreContractStatus": null,
+        "restoreCompactPacket": null,
+        "deterministicCommands": null,
+        "sourceAuthorityLock": null,
+        "preDispatchFileHashes": {
+          "lexisflow-prototype.design": "cf989a9965a3debf9c5f9d6f4ed2cb676919f45408e0b64109558f682663adcc"
+        },
+        "contextPreflight": {
+          "workflowPath": "intent-workflows/intent-page-free-exploration/INTENT_WORKFLOW.md",
+          "requiredContextFiles": [
+            "shared-runtime/runtime-boundaries/lane-runtime-contracts.md",
+            "shared-runtime/agent-dispatch-runtime/lane-dispatch-index.md",
+            "delivery-quality/page-rendering-quality-gate.md",
+            "delivery-quality/design-artifact-validation.md",
+            "delivery-quality/delivery-evidence-contract.md",
+            "visual-experience/visual-experience-guidelines.md"
+          ],
+          "optionalContextFiles": [],
+          "passed": true
+        },
+        "pageSliceOnly": true,
+        "requiredFieldsPresent": true,
+        "missingFields": [],
+        "fillHtmlHeadCommandValid": true,
+        "mobileNavigation": {
+          "required": false,
+          "appliesToThisPage": false,
+          "canonicalHtmlIncluded": false,
+          "missingFields": []
+        },
+        "persistedToSummary": true,
+        "taskQueryAudited": false,
+        "proofSource": "summary-only",
+        "largeWorkflowFilesInTaskQuery": null
+      }
+    ],
+    "wiringRegistrationEvidence": {
+      "expectedDomIds": [
+        "post-link-1",
+        "breadcrumb-blog",
+        "nav-home"
+      ],
+      "allExpectedDomIdsRegistered": true,
+      "missingDomIds": [],
+      "registeredInteractions": [
+        {
+          "nodeId": "page-home",
+          "domId": "post-link-1",
+          "targetPageId": "page-post-detail",
+          "hideEdge": false
+        },
+        {
+          "nodeId": "page-home",
+          "domId": "post-link-2",
+          "targetPageId": "page-post-detail",
+          "hideEdge": true
+        },
+        {
+          "nodeId": "page-home",
+          "domId": "post-link-3",
+          "targetPageId": "page-post-detail",
+          "hideEdge": true
+        },
+        {
+          "nodeId": "page-post-detail",
+          "domId": "breadcrumb-blog",
+          "targetPageId": "page-home",
+          "hideEdge": true
+        },
+        {
+          "nodeId": "page-post-detail",
+          "domId": "nav-home",
+          "targetPageId": "page-home",
+          "hideEdge": true
+        }
+      ]
+    },
+    "mainAgentPostDispatchMutations": [
+      {
+        "path": "lexisflow-prototype.design",
+        "reason": "Register cross-page interaction wiring (post-link-1/2/3 to page-post-detail; breadcrumb-blog/nav-home to page-home) in devMetadata.interactions after all page sub-agents completed HTML generation, per CREATE Mode Step 6 Register wiring and validate",
+        "owner": "main-agent",
+        "recordedAt": "2026-07-26T05:10:12.734Z",
+        "source": "record-dispatch-completion.mjs"
+      },
+      {
+        "path": "lexisflow-prototype.design",
+        "reason": "Register enhanced comparison-page interaction wiring (home-enhanced post-link-1/2/3 to page-post-detail-enhanced; post-detail-enhanced breadcrumb-blog/nav-home to page-home-enhanced) and supersedesPageId on both enhanced nodes, per existing-edit comparison-page contract",
+        "owner": "main-agent",
+        "recordedAt": "2026-07-26T20:10:00.000Z",
+        "source": "main-agent"
+      },
+      {
+        "path": "lexisflow-prototype.design",
+        "reason": "Register 8 new pages (archive/tags/search/about/404/login/admin-dashboard/admin-posts) skeleton nodes + cross-page interaction wiring (visitor nav-home→home-enhanced, archive/search results→post-detail-enhanced, 404→home+search, login→dashboard, dashboard↔posts, admin-logout→login), per add-pages sub-flow Step 2a/2d",
+        "owner": "main-agent",
+        "recordedAt": "2026-07-26T21:00:00.000Z",
+        "source": "main-agent"
+      },
+      {
+        "path": "lexisflow-prototype.design",
+        "reason": "Register 3 supplemental pages (admin-editor/admin-media/tag-detail) nodes + cross-page interaction wiring (admin-posts→admin-editor, editor↔media library, tags→tag-detail, tag-detail→post-detail-enhanced) + 4 media image nodes, per add-pages sub-flow Step 2a/2b/2c/2d",
+        "owner": "main-agent",
+        "recordedAt": "2026-07-26T22:30:00.000Z",
+        "source": "main-agent"
+      }
+    ],
+    "readScopeLedger": [
+      {
+        "actor": "page-sub-agent",
+        "lane": "free_exploration",
+        "path": "intent-workflows/intent-page-free-exploration/free-exploration-page-runtime.md",
+        "reason": "page runtime guide",
+        "scopeClass": "page-runtime",
+        "declaredBeforeRead": true,
+        "recordedAt": "2026-07-26T04:58:57.278Z",
+        "nodeId": "page-home",
+        "htmlSrc": "pages/home.html"
+      },
+      {
+        "actor": "page-sub-agent",
+        "lane": "free_exploration",
+        "path": "intent-workflows/intent-page-free-exploration/dispatch-contract.md",
+        "reason": "dispatch contract",
+        "scopeClass": "dispatch-contract",
+        "declaredBeforeRead": true,
+        "recordedAt": "2026-07-26T04:58:57.278Z",
+        "nodeId": "page-home",
+        "htmlSrc": "pages/home.html"
+      }
+    ],
+    "expectedDispatches": [
+      {
+        "nodeId": "page-home",
+        "pageId": "page-home",
+        "targetPageId": "page-home",
+        "htmlSrc": "pages/home.html",
+        "packetType": "FreePagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/home.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "traceDigest": "sha256-home-page-dispatch-7c3f9e2a8b4d1f60",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        },
+        "recordedAt": "2026-07-26T05:10:12.734Z",
+        "source": "record-dispatch-completion.mjs"
+      },
+      {
+        "nodeId": "page-post-detail",
+        "pageId": "page-post-detail",
+        "targetPageId": "page-post-detail",
+        "htmlSrc": "pages/post-detail.html",
+        "packetType": "FreePagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/post-detail.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "traceDigest": "sha256-post-detail-dispatch-2a8e5d7b1c3f9046",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        },
+        "recordedAt": "2026-07-26T05:06:48.138Z",
+        "source": "record-dispatch-completion.mjs"
+      }
+    ],
+    "validationHistory": [
+      {
+        "reportPath": "validation-report.json",
+        "reportHash": "9d25a18b30920ad03afaacd37d3e45dae6423aa0e651a7409fd1457978be62cc",
+        "checkedAt": "2026-07-26T05:07:11.663Z",
+        "success": false,
+        "exitCode": 1,
+        "renderBlockingErrorCount": 3,
+        "repairPlanHints": [],
+        "errorSignatures": [
+          {
+            "errorClass": "artifact-readiness",
+            "normalized": "[design-file] Validation failed for .design file batch: ======================================== [FAIL] Validation failed ---------------------------------------- Found 1 issues: 1. [require-interactions] domId \"post-link-1\" (page: \"首页 — 文章列表\", file: \"pages/home.html\") is not registered in .design interactions. Fix: add an interaction entry { \"domId\": \"post-link-1\", \"targetPageId\": \"<target>\" } to this page node's devMetadata.interactions array. ========================================",
+            "signature": "d914b0fcf3fb40429b174e72caa1e83eedaf38ccee9002dadf2b83d60f08e333"
+          },
+          {
+            "errorClass": "artifact-readiness",
+            "normalized": "[dispatch-changed-files] pages/home.html: controlled file changed after dispatch preflight without mainAgentPostDispatchMutations evidence: lexisflow-prototype.design",
+            "signature": "d3f923137d355dcbc483e6eeac7ac51c1561dea48d0afe27211674edf2d92b2b"
+          },
+          {
+            "errorClass": "artifact-readiness",
+            "normalized": "[dispatch-changed-files] pages/post-detail.html: controlled file changed after dispatch preflight without mainAgentPostDispatchMutations evidence: lexisflow-prototype.design",
+            "signature": "bfd62168fc6262327ee6b071dc1ce1114d60337d2740b774a083f10588358db2"
+          }
+        ],
+        "terminalState": null
+      }
+    ],
+    "validationRepairLedger": [
+      {
+        "failedReportPath": "validation-report.json",
+        "failedReportHash": "9d25a18b30920ad03afaacd37d3e45dae6423aa0e651a7409fd1457978be62cc",
+        "repairWorkflowReadPath": "intent-workflows/intent-project-mutation/main-agent-repair-workflow.md",
+        "repairStartedAt": "2026-07-26T05:08:20.761Z",
+        "repairEntryStatus": "started-awaiting-owner-batch-repair",
+        "ownerTriage": [
+          {
+            "owner": "main-agent",
+            "errorClass": "artifact-readiness",
+            "affectedFiles": [],
+            "repairScope": "repair_design_registration_or_file_reference_only",
+            "strategy": "read .design and affected file metadata only"
+          },
+          {
+            "owner": "main-agent",
+            "errorClass": "artifact-readiness",
+            "affectedFiles": [],
+            "repairScope": "repair_design_registration_or_file_reference_only",
+            "strategy": "read .design and affected file metadata only"
+          },
+          {
+            "owner": "main-agent",
+            "errorClass": "artifact-readiness",
+            "affectedFiles": [],
+            "repairScope": "repair_design_registration_or_file_reference_only",
+            "strategy": "read .design and affected file metadata only"
+          }
+        ],
+        "repairPlanHints": [],
+        "repairActions": [],
+        "revalidationReportPath": null,
+        "revalidationReportHash": null,
+        "revalidationSuccess": null,
+        "blockedReason": null
+      }
+    ],
+    "repairEntryEvidence": [
+      {
+        "failedReportPath": "validation-report.json",
+        "failedReportHash": "9d25a18b30920ad03afaacd37d3e45dae6423aa0e651a7409fd1457978be62cc",
+        "repairWorkflowReadPath": "intent-workflows/intent-project-mutation/main-agent-repair-workflow.md",
+        "repairStartedAt": "2026-07-26T05:08:20.761Z",
+        "ledgerIndex": 0,
+        "ownerTriageCount": 3,
+        "repairActionCount": 0,
+        "revalidationReportPath": null,
+        "revalidationReportHash": null,
+        "revalidationSuccess": null
+      }
+    ]
+  },
+  "pages": [
+    {
+      "nodeId": "page-home",
+      "htmlSrc": "pages/home.html",
+      "title": "首页 — 文章列表",
+      "qualityRisks": [
+        "hero-then-list: pure-text hero (min-height 60vh) must not feel empty; 720px list must align with prose container",
+        "post-card-separation: 1px border between cards, no card background (spec §4.3)",
+        "single-emphasis: only older-posts link as pagination, no page-number button group"
+      ]
+    },
+    {
+      "nodeId": "page-post-detail",
+      "htmlSrc": "pages/post-detail.html",
+      "title": "文章详情 — 用 Go 实现一个分布式锁",
+      "qualityRisks": [
+        "code-block: #FAFAFA bg + 1px #EBEBEB border + 6px radius + hidden line numbers + copy button + language label (spec §4.2)",
+        "syntax-highlight: Prism-style colors using --color-code-* tokens (keyword/string/comment/function/number)",
+        "prose-container: 720px max-width, single column, no sidebar (spec §3.4, §4)"
+      ]
+    },
+    {
+      "nodeId": "page-home-enhanced",
+      "htmlSrc": "pages/home-enhanced.html",
+      "title": "首页 — 文章列表（增强版）",
+      "qualityRisks": [
+        "hero-semi-transparent-bg: hero 区块使用半透明背景叠加，需保证文字可读性",
+        "card-date-block-tag: 文章卡片含日期块 + 标签 + hover 色条",
+        "footer-about: footer 含 about 区块，补充留白",
+        "dark-mode-toggle + back-to-top: 暗色模式切换 + 回到顶部按钮"
+      ]
+    },
+    {
+      "nodeId": "page-post-detail-enhanced",
+      "htmlSrc": "pages/post-detail-enhanced.html",
+      "title": "文章详情 — 用 Go 实现一个分布式锁（增强版）",
+      "qualityRisks": [
+        "right-toc: 右侧 Markdown 标题目录，IntersectionObserver 高亮当前章节",
+        "reading-progress-bar: 顶部阅读进度条",
+        "code-block-line-numbers + copy-feedback: 代码块行号 + 复制反馈",
+        "author-card + related-articles: 作者卡片 + 相关文章",
+        "dark-mode-toggle + back-to-top: 暗色模式切换 + 回到顶部按钮"
+      ]
+    }
+  ]
+}
